@@ -230,6 +230,8 @@ export default function Home() {
     presentConnection: boolean;
     curiositySpark: boolean;
   } | null>(null);
+  /** True after auth init has loaded prior-day identity metrics from Supabase — avoids AI calls with a stale 0/5 before that fetch completes. */
+  const [identityHistoryHydrated, setIdentityHistoryHydrated] = useState(false);
   const [weeklyReflection, setWeeklyReflection] = useState<WeeklyReflection | null>(null);
   const [weeklyReflectionSaving, setWeeklyReflectionSaving] = useState(false);
   const [latestWeeklyReflection, setLatestWeeklyReflection] = useState<WeeklyReflection | null>(null);
@@ -373,6 +375,7 @@ export default function Home() {
       }
       f3d({ type: "DATA_LOADED" });
       if (observationsData.length) setAiObservations(observationsData);
+      setIdentityHistoryHydrated(true);
     }
 
     init();
@@ -1544,6 +1547,7 @@ export default function Home() {
 
   // ── Focus 3 AI generation trigger ─────────────────────────────────
   useEffect(() => {
+    if (!identityHistoryHydrated) return;
     const ctx = focus3ContextRef.current;
     const hasData = ctx.dueTodayTasks.length > 0 || ctx.todayAgendaEvents.length > 0 || ctx.habitStats.length > 0;
     if (f3.status !== "loading" || !f3.dataLoaded || f3.aiLoading) return;
@@ -1623,10 +1627,13 @@ export default function Home() {
     return () => abortController.abort();
     // Only re-run when ready state or data-availability changes; use focus3ContextRef for payload to avoid
     // re-running (and aborting the request) when tasks/events/habits update.
-  }, [f3.status, f3.dataLoaded, focus3HasData]);
+  }, [f3.status, f3.dataLoaded, focus3HasData, identityHistoryHydrated]);
 
   const aiBriefingContext = useMemo(() => {
     if (!habitStats.length && !dueTodayTasks.length && !todayAgendaEvents.length) {
+      return null;
+    }
+    if (!identityHistoryHydrated) {
       return null;
     }
     const ipForAI = identityProfile ? {
@@ -1669,6 +1676,7 @@ export default function Home() {
     userPreferences?.identityQuestions,
     userPreferences?.aiAdditionalContext,
     weatherData,
+    identityHistoryHydrated,
   ]);
 
   const aiBriefing = useAIBriefing(aiBriefingContext, supabase, user?.id ?? null);

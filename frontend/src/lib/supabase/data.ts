@@ -390,7 +390,8 @@ export async function deleteHabitSession(
 export async function loadAIBriefing(
   supabase: SupabaseClient,
   userId: string,
-  date: string
+  date: string,
+  expectedContextIdentityScore: number
 ): Promise<AIBriefingResponse | null> {
   const { data } = await supabase
     .from("daily_ai_briefings")
@@ -400,6 +401,10 @@ export async function loadAIBriefing(
     .single();
 
   if (!data) return null;
+  const cachedScore = data.context_identity_score;
+  if (cachedScore == null || cachedScore !== expectedContextIdentityScore) {
+    return null;
+  }
   return {
     headline: data.headline,
     valuesFocus: data.values_focus,
@@ -412,7 +417,8 @@ export async function saveAIBriefing(
   supabase: SupabaseClient,
   userId: string,
   date: string,
-  briefing: AIBriefingResponse
+  briefing: AIBriefingResponse,
+  contextIdentityScore: number
 ) {
   await supabase.from("daily_ai_briefings").upsert(
     {
@@ -422,6 +428,7 @@ export async function saveAIBriefing(
       values_focus: briefing.valuesFocus,
       why_bullets: briefing.whyBullets,
       insights: briefing.insights,
+      context_identity_score: contextIdentityScore,
     },
     { onConflict: "user_id,date" }
   );

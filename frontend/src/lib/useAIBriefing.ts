@@ -53,7 +53,7 @@ export function useAIBriefing(
     async (ctx: AIBriefingRequest, skipCache: boolean) => {
       // Check Supabase cache first
       if (!skipCache && ctx.today && supabase && userId) {
-        const cached = await loadAIBriefing(supabase, userId, ctx.today);
+        const cached = await loadAIBriefing(supabase, userId, ctx.today, ctx.identityScore);
         if (cached) {
           setBriefing(cached);
           fetchedDateRef.current = ctx.today;
@@ -144,7 +144,7 @@ export function useAIBriefing(
           fetchedDateRef.current = ctx.today;
           // Save to Supabase cache
           if (ctx.today && supabase && userId) {
-            saveAIBriefing(supabase, userId, ctx.today, data).catch(() => {});
+            saveAIBriefing(supabase, userId, ctx.today, data, ctx.identityScore).catch(() => {});
           }
         }
       } catch (err) {
