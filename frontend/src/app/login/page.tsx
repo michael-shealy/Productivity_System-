@@ -66,13 +66,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-page-from flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-semibold text-zinc-100">
+          <h1 className="text-2xl font-semibold text-th-text">
             Daily System
           </h1>
-          <p className="text-sm text-zinc-500 mt-1">
+          <p className="text-sm text-th-text-faint mt-1">
             {mode === "signin"
               ? "Sign in to your dashboard"
               : "Create your account"}
@@ -83,7 +83,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-zinc-400 mb-1"
+              className="block text-sm font-medium text-th-text-muted mb-1"
             >
               Email
             </label>
@@ -94,7 +94,7 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-md border border-th-border bg-surface px-3 py-2 text-sm text-th-text placeholder-th-text-dim focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
               placeholder="you@example.com"
             />
           </div>
@@ -102,7 +102,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-zinc-400 mb-1"
+              className="block text-sm font-medium text-th-text-muted mb-1"
             >
               Password
             </label>
@@ -113,7 +113,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              className="w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-md border border-th-border bg-surface px-3 py-2 text-sm text-th-text placeholder-th-text-dim focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
               placeholder="Enter your password"
             />
           </div>
@@ -122,7 +122,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-medium text-zinc-400 mb-1"
+                className="block text-sm font-medium text-th-text-muted mb-1"
               >
                 Confirm Password
               </label>
@@ -133,20 +133,20 @@ export default function LoginPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 autoComplete="new-password"
-                className="w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-md border border-th-border bg-surface px-3 py-2 text-sm text-th-text placeholder-th-text-dim focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                 placeholder="Confirm your password"
               />
             </div>
           )}
 
           {error && (
-            <p className="text-sm text-red-400 bg-red-950/30 border border-red-900/50 rounded-md px-3 py-2">
+            <p className="text-sm text-th-error bg-th-error-soft border border-th-error-border rounded-md px-3 py-2">
               {error}
             </p>
           )}
 
           {info && (
-            <p className="text-sm text-emerald-400 bg-emerald-950/30 border border-emerald-900/50 rounded-md px-3 py-2">
+            <p className="text-sm text-secondary-text bg-secondary-soft border border-secondary-border rounded-md px-3 py-2">
               {info}
             </p>
           )}
@@ -154,7 +154,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-zinc-950 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent-ring focus:ring-offset-2 focus:ring-offset-page-from disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading
               ? mode === "signin"
@@ -166,7 +166,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-4 text-center text-sm text-zinc-500">
+        <p className="mt-4 text-center text-sm text-th-text-faint">
           {mode === "signin" ? (
             <>
               Don&apos;t have an account?{" "}
@@ -177,7 +177,7 @@ export default function LoginPage() {
                   setError(null);
                   setInfo(null);
                 }}
-                className="text-indigo-400 hover:text-indigo-300"
+                className="text-accent-text hover:text-accent-text-light"
               >
                 Create one
               </button>
@@ -192,7 +192,7 @@ export default function LoginPage() {
                   setError(null);
                   setInfo(null);
                 }}
-                className="text-indigo-400 hover:text-indigo-300"
+                className="text-accent-text hover:text-accent-text-light"
               >
                 Sign in
               </button>

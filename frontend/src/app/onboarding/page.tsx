@@ -13,6 +13,8 @@ import {
 } from "@/lib/supabase/data";
 import type { IdentityProfile, IdentityQuestionConfig, UserPreferences } from "@/lib/supabase/types";
 import type { User } from "@supabase/supabase-js";
+import { type ThemeId, applyTheme } from "@/lib/theme";
+import ThemePicker from "@/components/ThemePicker";
 
 // ── Constants ────────────────────────────────────────────────────────
 
@@ -69,6 +71,9 @@ export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Step 0: Theme
+  const [selectedTheme, setSelectedTheme] = useState<ThemeId>("default");
 
   // Step 2: Identity Foundation
   const [valuesDocument, setValuesDocument] = useState("");
@@ -208,7 +213,7 @@ export default function OnboardingPage() {
         });
       }
 
-      // 4. Save preferences with onboarding_completed
+      // 4. Save preferences with onboarding_completed + theme
       const hasCustomQuestions = identityQuestions.some(
         (q, i) =>
           q.label !== DEFAULT_IDENTITY_QUESTIONS[i].label ||
@@ -220,6 +225,7 @@ export default function OnboardingPage() {
         onboardingCompleted: true,
         identityQuestions: hasCustomQuestions ? identityQuestions : undefined,
         aiAdditionalContext: aiAdditionalContext.trim() || undefined,
+        theme: selectedTheme,
       };
       await saveUserPreferences(sb, user.id, prefs);
 
@@ -233,15 +239,15 @@ export default function OnboardingPage() {
   }, [
     user, valuesDocument, busyDayProtocol, recoveryProtocol,
     currentPhase, coreValues, goals, habits, identityQuestions,
-    aiTone, aiAdditionalContext, router,
+    aiTone, aiAdditionalContext, selectedTheme, router,
   ]);
 
   // ── Loading state ──────────────────────────────────────────────────
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
-        <p className="text-zinc-400 text-sm">Loading...</p>
+      <div className="min-h-screen bg-page-from flex items-center justify-center">
+        <p className="text-th-text-muted text-sm">Loading...</p>
       </div>
     );
   }
@@ -249,14 +255,22 @@ export default function OnboardingPage() {
   // ── Step renderers ─────────────────────────────────────────────────
 
   const inputClass =
-    "w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+    "w-full rounded-md border border-th-border-subtle bg-surface px-3 py-2 text-sm text-th-text placeholder-th-text-dim focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
   const textareaClass = inputClass + " min-h-[80px] resize-y";
-  const labelClass = "block text-sm font-medium text-zinc-300 mb-1";
+  const labelClass = "block text-sm font-medium text-th-text-secondary mb-1";
 
   function renderStep() {
     switch (currentStep) {
       case 0:
-        return <StepWelcome />;
+        return (
+          <StepWelcome
+            selectedTheme={selectedTheme}
+            onSelectTheme={(id) => {
+              setSelectedTheme(id);
+              applyTheme(id);
+            }}
+          />
+        );
       case 1:
         return (
           <StepIdentity
@@ -349,21 +363,21 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col">
+    <div className="min-h-screen bg-page-from flex flex-col">
       {/* Progress indicator */}
-      <div className="border-b border-zinc-800 px-4 py-3">
+      <div className="border-b border-th-border px-4 py-3">
         <div className="mx-auto max-w-2xl">
           <div className="flex items-center justify-between gap-1">
             {STEP_LABELS.map((label, i) => (
               <div key={label} className="flex flex-1 flex-col items-center gap-1">
                 <div
                   className={`h-1.5 w-full rounded-full transition-colors ${
-                    i <= currentStep ? "bg-indigo-500" : "bg-zinc-800"
+                    i <= currentStep ? "bg-accent" : "bg-th-border"
                   }`}
                 />
                 <span
                   className={`hidden text-[10px] sm:block ${
-                    i === currentStep ? "text-indigo-300 font-medium" : "text-zinc-600"
+                    i === currentStep ? "text-accent-text font-medium" : "text-th-text-dim"
                   }`}
                 >
                   {label}
@@ -380,18 +394,18 @@ export default function OnboardingPage() {
       </div>
 
       {/* Navigation */}
-      <div className="border-t border-zinc-800 px-4 py-4">
+      <div className="border-t border-th-border px-4 py-4">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <button
             type="button"
             onClick={goBack}
             disabled={currentStep === 0}
-            className="rounded-md border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="rounded-md border border-th-border-subtle px-4 py-2 text-sm text-th-text-secondary hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Back
           </button>
 
-          <span className="text-xs text-zinc-500">
+          <span className="text-xs text-th-text-faint">
             {currentStep + 1} / {TOTAL_STEPS}
           </span>
 
@@ -399,7 +413,7 @@ export default function OnboardingPage() {
             <button
               type="button"
               onClick={goNext}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+              className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
             >
               {currentStep === 0 ? "Get Started" : "Next"}
             </button>
@@ -408,14 +422,14 @@ export default function OnboardingPage() {
               type="button"
               onClick={() => handleLaunch()}
               disabled={saving}
-              className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-md bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? "Saving..." : "Launch Dashboard"}
             </button>
           )}
         </div>
         {saveError && (
-          <p className="mx-auto mt-2 max-w-2xl text-sm text-red-400">{saveError}</p>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-th-error">{saveError}</p>
         )}
       </div>
     </div>
@@ -424,33 +438,39 @@ export default function OnboardingPage() {
 
 // ── Step Components ──────────────────────────────────────────────────
 
-function StepWelcome() {
+function StepWelcome({ selectedTheme, onSelectTheme }: { selectedTheme: ThemeId; onSelectTheme: (id: ThemeId) => void }) {
   return (
     <div className="space-y-6 text-center">
-      <h1 className="text-3xl font-bold text-zinc-100">Welcome to Daily System</h1>
-      <div className="mx-auto max-w-lg space-y-4 text-sm text-zinc-300">
+      <h1 className="text-3xl font-bold text-th-text">Welcome to Daily System</h1>
+      <div className="mx-auto max-w-lg space-y-4 text-sm text-th-text-secondary">
         <p>
-          This system is about <span className="text-indigo-300 font-medium">who you are becoming</span>,
+          This system is about <span className="text-accent-text font-medium">who you are becoming</span>,
           not what you produce.
         </p>
         <p>
           Instead of tracking productivity, you will track identity practices &mdash; the daily
           habits and rhythms that shape the person you want to be.
         </p>
-        <div className="rounded-xl border border-indigo-900/40 bg-indigo-500/5 p-4 text-left">
-          <h3 className="font-semibold text-indigo-200 mb-2">How this works</h3>
-          <ul className="space-y-2 text-zinc-300">
-            <li><span className="text-indigo-400 mr-1.5">1.</span> 70&ndash;80% adherence is the goal, not 100%</li>
-            <li><span className="text-indigo-400 mr-1.5">2.</span> Minimums are legitimate, not failure states</li>
-            <li><span className="text-indigo-400 mr-1.5">3.</span> Identity practices are separate from task lists</li>
-            <li><span className="text-indigo-400 mr-1.5">4.</span> AI coaching is grounded in your data, never guilt</li>
+        <div className="rounded-xl border border-accent-border bg-accent-soft p-4 text-left">
+          <h3 className="font-semibold text-accent-text mb-2">How this works</h3>
+          <ul className="space-y-2 text-th-text-secondary">
+            <li><span className="text-accent-text-light mr-1.5">1.</span> 70&ndash;80% adherence is the goal, not 100%</li>
+            <li><span className="text-accent-text-light mr-1.5">2.</span> Minimums are legitimate, not failure states</li>
+            <li><span className="text-accent-text-light mr-1.5">3.</span> Identity practices are separate from task lists</li>
+            <li><span className="text-accent-text-light mr-1.5">4.</span> AI coaching is grounded in your data, never guilt</li>
           </ul>
         </div>
-        <p className="text-zinc-400">
-          The next steps will help personalize your experience. Every step is optional &mdash;
-          skip anything you are not ready for yet.
-        </p>
       </div>
+
+      <div className="mx-auto max-w-lg text-left">
+        <h3 className="font-semibold text-th-text mb-3">Choose your visual style</h3>
+        <ThemePicker value={selectedTheme} onChange={onSelectTheme} />
+      </div>
+
+      <p className="text-th-text-muted text-sm">
+        The next steps will help personalize your experience. Every step is optional &mdash;
+        skip anything you are not ready for yet.
+      </p>
     </div>
   );
 }
@@ -480,15 +500,15 @@ function StepIdentity({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-100">Identity Foundation</h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h2 className="text-2xl font-bold text-th-text">Identity Foundation</h2>
+        <p className="mt-1 text-sm text-th-text-muted">
           These shape how the AI understands and supports you. All fields are optional.
         </p>
       </div>
 
       <div>
         <label className={labelClass}>Who are you becoming?</label>
-        <p className="text-xs text-zinc-500 mb-2">
+        <p className="text-xs text-th-text-faint mb-2">
           Describe the person you are growing into. This is your north star.
         </p>
         <textarea
@@ -519,7 +539,7 @@ function StepIdentity({
                 <button
                   type="button"
                   onClick={() => setCoreValues(coreValues.filter((_, j) => j !== i))}
-                  className="rounded border border-zinc-700 px-2 text-xs text-zinc-400 hover:text-red-400 hover:border-red-800"
+                  className="rounded border border-th-border-subtle px-2 text-xs text-th-text-muted hover:text-th-error hover:border-th-error-border"
                 >
                   Remove
                 </button>
@@ -530,7 +550,7 @@ function StepIdentity({
             <button
               type="button"
               onClick={() => setCoreValues([...coreValues, ""])}
-              className="text-xs text-indigo-400 hover:text-indigo-300"
+              className="text-xs text-accent-text hover:text-accent-text-light"
             >
               + Add value
             </button>
@@ -550,7 +570,7 @@ function StepIdentity({
 
       <div>
         <label className={labelClass}>Busy day minimum</label>
-        <p className="text-xs text-zinc-500 mb-2">
+        <p className="text-xs text-th-text-faint mb-2">
           On your hardest days, what is the absolute minimum that still counts?
         </p>
         <textarea
@@ -564,7 +584,7 @@ function StepIdentity({
 
       <div>
         <label className={labelClass}>Recovery approach</label>
-        <p className="text-xs text-zinc-500 mb-2">
+        <p className="text-xs text-th-text-faint mb-2">
           When you fall off track, how do you want to be supported?
         </p>
         <textarea
@@ -591,17 +611,17 @@ function StepDimensions({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-100">Daily Identity Dimensions</h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h2 className="text-2xl font-bold text-th-text">Daily Identity Dimensions</h2>
+        <p className="mt-1 text-sm text-th-text-muted">
           Each day you will reflect on 5 identity dimensions. Customize these to match
           your personal journey, or keep the defaults.
         </p>
       </div>
 
       {questions.map((q, i) => (
-        <div key={q.key} className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 space-y-3">
+        <div key={q.key} className="rounded-xl border border-th-border bg-surface p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            <span className="text-xs font-semibold uppercase tracking-wide text-th-text-faint">
               Dimension {i + 1}
             </span>
             {(q.label !== defaults[i].label || q.helper !== defaults[i].helper) && (
@@ -612,7 +632,7 @@ function StepDimensions({
                   next[i] = { ...defaults[i] };
                   setQuestions(next);
                 }}
-                className="text-[10px] text-zinc-500 hover:text-zinc-300"
+                className="text-[10px] text-th-text-faint hover:text-th-text-secondary"
               >
                 Reset to default
               </button>
@@ -660,23 +680,23 @@ function StepGoals({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-100">Your Goals</h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h2 className="text-2xl font-bold text-th-text">Your Goals</h2>
+        <p className="mt-1 text-sm text-th-text-muted">
           What are you working toward right now? Goals help the AI give relevant suggestions.
         </p>
       </div>
 
       {goals.map((goal, i) => (
-        <div key={i} className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 space-y-3">
+        <div key={i} className="rounded-xl border border-th-border bg-surface p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            <span className="text-xs font-semibold uppercase tracking-wide text-th-text-faint">
               Goal {i + 1}
             </span>
             {goals.length > 1 && (
               <button
                 type="button"
                 onClick={() => setGoals(goals.filter((_, j) => j !== i))}
-                className="text-xs text-zinc-500 hover:text-red-400"
+                className="text-xs text-th-text-faint hover:text-th-error"
               >
                 Remove
               </button>
@@ -751,7 +771,7 @@ function StepGoals({
           onClick={() =>
             setGoals([...goals, { title: "", domain: "", description: "", season: "building" }])
           }
-          className="rounded-md border border-dashed border-zinc-700 px-4 py-3 text-sm text-zinc-400 hover:border-indigo-600 hover:text-indigo-300 w-full"
+          className="rounded-md border border-dashed border-th-border-subtle px-4 py-3 text-sm text-th-text-muted hover:border-accent hover:text-accent-text w-full"
         >
           + Add another goal
         </button>
@@ -771,23 +791,23 @@ function StepHabits({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-100">Your Habits</h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h2 className="text-2xl font-bold text-th-text">Your Habits</h2>
+        <p className="mt-1 text-sm text-th-text-muted">
           What identity practices do you want to track? These are the rhythms that shape who you are.
         </p>
       </div>
 
       {habits.map((habit, i) => (
-        <div key={i} className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 space-y-3">
+        <div key={i} className="rounded-xl border border-th-border bg-surface p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            <span className="text-xs font-semibold uppercase tracking-wide text-th-text-faint">
               Habit {i + 1}
             </span>
             {habits.length > 1 && (
               <button
                 type="button"
                 onClick={() => setHabits(habits.filter((_, j) => j !== i))}
-                className="text-xs text-zinc-500 hover:text-red-400"
+                className="text-xs text-th-text-faint hover:text-th-error"
               >
                 Remove
               </button>
@@ -832,8 +852,8 @@ function StepHabits({
                   }}
                   className={`flex-1 rounded-md border px-3 py-2 text-sm transition ${
                     habit.kind === "check"
-                      ? "border-indigo-600 bg-indigo-500/20 text-indigo-200"
-                      : "border-zinc-700 text-zinc-400 hover:border-zinc-600"
+                      ? "border-accent bg-accent-soft text-accent-text"
+                      : "border-th-border-subtle text-th-text-muted hover:border-th-border"
                   }`}
                 >
                   Check
@@ -847,8 +867,8 @@ function StepHabits({
                   }}
                   className={`flex-1 rounded-md border px-3 py-2 text-sm transition ${
                     habit.kind === "amount"
-                      ? "border-indigo-600 bg-indigo-500/20 text-indigo-200"
-                      : "border-zinc-700 text-zinc-400 hover:border-zinc-600"
+                      ? "border-accent bg-accent-soft text-accent-text"
+                      : "border-th-border-subtle text-th-text-muted hover:border-th-border"
                   }`}
                 >
                   Amount
@@ -901,7 +921,7 @@ function StepHabits({
               { title: "", category: "", kind: "check", frequency: "daily", targetCount: 1 },
             ])
           }
-          className="rounded-md border border-dashed border-zinc-700 px-4 py-3 text-sm text-zinc-400 hover:border-indigo-600 hover:text-indigo-300 w-full"
+          className="rounded-md border border-dashed border-th-border-subtle px-4 py-3 text-sm text-th-text-muted hover:border-accent hover:text-accent-text w-full"
         >
           + Add another habit
         </button>
@@ -925,8 +945,8 @@ function StepAIPreferences({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-100">AI Preferences</h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h2 className="text-2xl font-bold text-th-text">AI Preferences</h2>
+        <p className="mt-1 text-sm text-th-text-muted">
           Your AI coach generates daily morning briefings, selects focus items, and offers
           guidance through chat. These settings shape its personality.
         </p>
@@ -940,12 +960,12 @@ function StepAIPreferences({
             onClick={() => setAiTone("standard")}
             className={`flex-1 rounded-xl border p-4 text-left transition ${
               aiTone === "standard"
-                ? "border-indigo-600 bg-indigo-500/10"
-                : "border-zinc-700 hover:border-zinc-600"
+                ? "border-accent bg-accent-soft"
+                : "border-th-border-subtle hover:border-th-border"
             }`}
           >
-            <div className="font-medium text-sm text-zinc-100">Standard</div>
-            <div className="text-xs text-zinc-400 mt-1">
+            <div className="font-medium text-sm text-th-text">Standard</div>
+            <div className="text-xs text-th-text-muted mt-1">
               Encouraging and direct. Celebrates progress while gently noting patterns.
             </div>
           </button>
@@ -954,12 +974,12 @@ function StepAIPreferences({
             onClick={() => setAiTone("gentle")}
             className={`flex-1 rounded-xl border p-4 text-left transition ${
               aiTone === "gentle"
-                ? "border-indigo-600 bg-indigo-500/10"
-                : "border-zinc-700 hover:border-zinc-600"
+                ? "border-accent bg-accent-soft"
+                : "border-th-border-subtle hover:border-th-border"
             }`}
           >
-            <div className="font-medium text-sm text-zinc-100">Gentle</div>
-            <div className="text-xs text-zinc-400 mt-1">
+            <div className="font-medium text-sm text-th-text">Gentle</div>
+            <div className="text-xs text-th-text-muted mt-1">
               Recovery-focused. Extra warmth, emphasis on minimums, no catch-up pressure.
             </div>
           </button>
@@ -968,7 +988,7 @@ function StepAIPreferences({
 
       <div>
         <label className={labelClass}>Anything else the AI should know about you?</label>
-        <p className="text-xs text-zinc-500 mb-2">
+        <p className="text-xs text-th-text-faint mb-2">
           Context that helps the AI give better advice &mdash; health conditions, schedule
           constraints, preferences, things you are working through.
         </p>
@@ -996,48 +1016,48 @@ function StepIntegrations({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-100">Integrations</h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h2 className="text-2xl font-bold text-th-text">Integrations</h2>
+        <p className="mt-1 text-sm text-th-text-muted">
           Connect your tools to bring tasks and calendar events into the dashboard.
           You can always do this later from settings.
         </p>
       </div>
 
       <div className="space-y-3">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 flex items-center justify-between">
+        <div className="rounded-xl border border-th-border bg-surface p-4 flex items-center justify-between">
           <div>
-            <div className="font-medium text-sm text-zinc-100">Todoist</div>
-            <div className="text-xs text-zinc-400">Import and manage your tasks</div>
+            <div className="font-medium text-sm text-th-text">Todoist</div>
+            <div className="text-xs text-th-text-muted">Import and manage your tasks</div>
           </div>
           {todoistConnected ? (
-            <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs text-emerald-300">
+            <span className="rounded-full bg-secondary-soft px-3 py-1 text-xs text-secondary-text">
               Connected
             </span>
           ) : (
             <button
               type="button"
               onClick={onConnectTodoist}
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+              className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"
             >
               Connect
             </button>
           )}
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 flex items-center justify-between">
+        <div className="rounded-xl border border-th-border bg-surface p-4 flex items-center justify-between">
           <div>
-            <div className="font-medium text-sm text-zinc-100">Google Calendar</div>
-            <div className="text-xs text-zinc-400">View and create calendar events</div>
+            <div className="font-medium text-sm text-th-text">Google Calendar</div>
+            <div className="text-xs text-th-text-muted">View and create calendar events</div>
           </div>
           {googleConnected ? (
-            <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs text-emerald-300">
+            <span className="rounded-full bg-secondary-soft px-3 py-1 text-xs text-secondary-text">
               Connected
             </span>
           ) : (
             <button
               type="button"
               onClick={onConnectGoogle}
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+              className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"
             >
               Connect
             </button>
@@ -1071,8 +1091,8 @@ function StepSummary({
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-zinc-100">Ready to Launch</h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h2 className="text-2xl font-bold text-th-text">Ready to Launch</h2>
+        <p className="mt-1 text-sm text-th-text-muted">
           Here is a summary of your setup. You can go back to adjust anything.
         </p>
       </div>
@@ -1115,7 +1135,7 @@ function StepSummary({
         />
       </div>
 
-      <p className="text-center text-xs text-zinc-500">
+      <p className="text-center text-xs text-th-text-faint">
         Click &ldquo;Launch Dashboard&rdquo; to save everything and start using your system.
       </p>
     </div>
@@ -1124,9 +1144,9 @@ function StepSummary({
 
 function SummaryCard({ label, value, ok }: { label: string; value: string; ok: boolean }) {
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 flex items-center justify-between">
-      <span className="text-sm text-zinc-300">{label}</span>
-      <span className={`text-xs ${ok ? "text-emerald-400" : "text-zinc-500"}`}>{value}</span>
+    <div className="rounded-xl border border-th-border bg-surface p-3 flex items-center justify-between">
+      <span className="text-sm text-th-text-secondary">{label}</span>
+      <span className={`text-xs ${ok ? "text-th-success-text" : "text-th-text-faint"}`}>{value}</span>
     </div>
   );
 }

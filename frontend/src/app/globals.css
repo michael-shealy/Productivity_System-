@@ -1,15 +1,371 @@
 @import "tailwindcss";
 
+/* ── Default theme (dark indigo / emerald / amber on zinc) ──────────── */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Page gradient */
+  --th-page-from: #09090b;
+  --th-page-via: #0f172a;
+  --th-page-to: #1e1b4b;
+
+  /* Surfaces */
+  --th-surface: rgba(24, 24, 27, 0.8);
+  --th-surface-inset: rgba(9, 9, 11, 0.4);
+
+  /* Borders */
+  --th-border: #27272a;
+  --th-border-subtle: #3f3f46;
+
+  /* Text */
+  --th-text: #f4f4f5;
+  --th-text-secondary: #d4d4d8;
+  --th-text-muted: #a1a1aa;
+  --th-text-faint: #71717a;
+  --th-text-dim: #52525b;
+
+  /* Primary accent (indigo) */
+  --th-accent: #6366f1;
+  --th-accent-hover: #818cf8;
+  --th-accent-soft: rgba(99, 102, 241, 0.1);
+  --th-accent-soft-hover: rgba(99, 102, 241, 0.2);
+  --th-accent-border: rgba(49, 46, 129, 0.5);
+  --th-accent-text: #c7d2fe;
+  --th-accent-text-light: #a5b4fc;
+  --th-accent-ring: #6366f1;
+
+  /* Secondary accent (emerald) */
+  --th-secondary: #10b981;
+  --th-secondary-hover: #34d399;
+  --th-secondary-soft: rgba(16, 185, 129, 0.15);
+  --th-secondary-border: rgba(6, 78, 59, 0.5);
+  --th-secondary-text: #a7f3d0;
+
+  /* Tertiary accent (amber) */
+  --th-tertiary: #f59e0b;
+  --th-tertiary-soft: rgba(245, 158, 11, 0.2);
+  --th-tertiary-border: rgba(120, 53, 15, 0.5);
+  --th-tertiary-text: #fde68a;
+
+  /* Status */
+  --th-error: #fb7185;
+  --th-error-soft: rgba(244, 63, 94, 0.15);
+  --th-error-border: rgba(159, 18, 57, 0.5);
+  --th-success-text: #86efac;
+
+  /* Palette — decorative category colors */
+  --th-pal-1: #6366f1;
+  --th-pal-1-text: #c7d2fe;
+  --th-pal-2: #10b981;
+  --th-pal-2-text: #a7f3d0;
+  --th-pal-3: #a855f7;
+  --th-pal-3-text: #d8b4fe;
+  --th-pal-4: #f43f5e;
+  --th-pal-4-text: #fda4af;
+  --th-pal-5: #f59e0b;
+  --th-pal-5-text: #fde68a;
+  --th-pal-6: #0ea5e9;
+  --th-pal-6-text: #bae6fd;
 }
 
+/* ── Dawn / Recovery (light theme) ──────────────────────────────────── */
+[data-theme="dawn"] {
+  --th-page-from: #faf6f1;
+  --th-page-via: #f5ede4;
+  --th-page-to: #f0e8df;
+
+  --th-surface: rgba(255, 255, 255, 0.85);
+  --th-surface-inset: rgba(245, 237, 228, 0.6);
+
+  --th-border: #e0d5c7;
+  --th-border-subtle: #c9bba8;
+
+  --th-text: #2d2420;
+  --th-text-secondary: #4a3f36;
+  --th-text-muted: #6b5d52;
+  --th-text-faint: #8c7b6e;
+  --th-text-dim: #a89888;
+
+  --th-accent: #c06058;
+  --th-accent-hover: #a8504a;
+  --th-accent-soft: rgba(192, 96, 88, 0.12);
+  --th-accent-soft-hover: rgba(192, 96, 88, 0.22);
+  --th-accent-border: rgba(192, 96, 88, 0.3);
+  --th-accent-text: #8b3a34;
+  --th-accent-text-light: #c06058;
+  --th-accent-ring: #c06058;
+
+  --th-secondary: #7c9a72;
+  --th-secondary-hover: #6a8662;
+  --th-secondary-soft: rgba(124, 154, 114, 0.15);
+  --th-secondary-border: rgba(124, 154, 114, 0.3);
+  --th-secondary-text: #4a6742;
+
+  --th-tertiary: #c4944a;
+  --th-tertiary-soft: rgba(196, 148, 74, 0.15);
+  --th-tertiary-border: rgba(196, 148, 74, 0.3);
+  --th-tertiary-text: #8a6530;
+
+  --th-error: #c06058;
+  --th-error-soft: rgba(192, 96, 88, 0.12);
+  --th-error-border: rgba(192, 96, 88, 0.3);
+  --th-success-text: #4a6742;
+
+  --th-pal-1: #c06058;
+  --th-pal-1-text: #8b3a34;
+  --th-pal-2: #7c9a72;
+  --th-pal-2-text: #4a6742;
+  --th-pal-3: #8c5a8c;
+  --th-pal-3-text: #5c3a5c;
+  --th-pal-4: #d28c78;
+  --th-pal-4-text: #8a5840;
+  --th-pal-5: #b49b6e;
+  --th-pal-5-text: #7a6840;
+  --th-pal-6: #788caa;
+  --th-pal-6-text: #4a5c72;
+}
+
+/* ── Focus Block (near-OLED black + cyan + amber) ───────────────────── */
+[data-theme="focus"] {
+  --th-page-from: #050508;
+  --th-page-via: #05080c;
+  --th-page-to: #060810;
+
+  --th-surface: rgba(12, 12, 18, 0.85);
+  --th-surface-inset: rgba(5, 5, 10, 0.6);
+
+  --th-border: #1a1a24;
+  --th-border-subtle: #2a2a38;
+
+  --th-text: #e4e4ec;
+  --th-text-secondary: #b8b8c8;
+  --th-text-muted: #8888a0;
+  --th-text-faint: #5c5c74;
+  --th-text-dim: #40404f;
+
+  --th-accent: #06b6d4;
+  --th-accent-hover: #22d3ee;
+  --th-accent-soft: rgba(6, 182, 212, 0.1);
+  --th-accent-soft-hover: rgba(6, 182, 212, 0.2);
+  --th-accent-border: rgba(6, 182, 212, 0.25);
+  --th-accent-text: #67e8f9;
+  --th-accent-text-light: #a5f3fc;
+  --th-accent-ring: #06b6d4;
+
+  --th-secondary: #f59e0b;
+  --th-secondary-hover: #fbbf24;
+  --th-secondary-soft: rgba(245, 158, 11, 0.12);
+  --th-secondary-border: rgba(245, 158, 11, 0.25);
+  --th-secondary-text: #fde68a;
+
+  --th-tertiary: #8b5cf6;
+  --th-tertiary-soft: rgba(139, 92, 246, 0.12);
+  --th-tertiary-border: rgba(139, 92, 246, 0.25);
+  --th-tertiary-text: #c4b5fd;
+
+  --th-error: #f87171;
+  --th-error-soft: rgba(248, 113, 113, 0.12);
+  --th-error-border: rgba(248, 113, 113, 0.25);
+  --th-success-text: #4ade80;
+
+  --th-pal-1: #06b6d4;
+  --th-pal-1-text: #67e8f9;
+  --th-pal-2: #f59e0b;
+  --th-pal-2-text: #fde68a;
+  --th-pal-3: #8b5cf6;
+  --th-pal-3-text: #c4b5fd;
+  --th-pal-4: #14b8a6;
+  --th-pal-4-text: #5eead4;
+  --th-pal-5: #f97316;
+  --th-pal-5-text: #fdba74;
+  --th-pal-6: #3b82f6;
+  --th-pal-6-text: #93c5fd;
+}
+
+/* ── Forest / Embodiment (dark moss + violet + green) ────────────────── */
+[data-theme="forest"] {
+  --th-page-from: #141c14;
+  --th-page-via: #121a18;
+  --th-page-to: #181c24;
+
+  --th-surface: rgba(22, 30, 22, 0.8);
+  --th-surface-inset: rgba(14, 20, 14, 0.5);
+
+  --th-border: #2a3a2a;
+  --th-border-subtle: #3a4f3a;
+
+  --th-text: #e8ece8;
+  --th-text-secondary: #c0ccc0;
+  --th-text-muted: #8ca08c;
+  --th-text-faint: #607860;
+  --th-text-dim: #485848;
+
+  --th-accent: #8b5cf6;
+  --th-accent-hover: #a78bfa;
+  --th-accent-soft: rgba(139, 92, 246, 0.12);
+  --th-accent-soft-hover: rgba(139, 92, 246, 0.22);
+  --th-accent-border: rgba(139, 92, 246, 0.3);
+  --th-accent-text: #c4b5fd;
+  --th-accent-text-light: #ddd6fe;
+  --th-accent-ring: #8b5cf6;
+
+  --th-secondary: #22c55e;
+  --th-secondary-hover: #4ade80;
+  --th-secondary-soft: rgba(34, 197, 94, 0.15);
+  --th-secondary-border: rgba(34, 197, 94, 0.3);
+  --th-secondary-text: #86efac;
+
+  --th-tertiary: #f59e0b;
+  --th-tertiary-soft: rgba(245, 158, 11, 0.15);
+  --th-tertiary-border: rgba(245, 158, 11, 0.3);
+  --th-tertiary-text: #fde68a;
+
+  --th-error: #fb7185;
+  --th-error-soft: rgba(244, 63, 94, 0.12);
+  --th-error-border: rgba(159, 18, 57, 0.4);
+  --th-success-text: #86efac;
+
+  --th-pal-1: #8b5cf6;
+  --th-pal-1-text: #c4b5fd;
+  --th-pal-2: #22c55e;
+  --th-pal-2-text: #86efac;
+  --th-pal-3: #78a064;
+  --th-pal-3-text: #a8d090;
+  --th-pal-4: #c85078;
+  --th-pal-4-text: #f0a0b8;
+  --th-pal-5: #a07850;
+  --th-pal-5-text: #d0b080;
+  --th-pal-6: #50b478;
+  --th-pal-6-text: #90e0b0;
+}
+
+/* ── Monochrome + Signal (cool-gray luminance hierarchy) ──────────── */
+[data-theme="mono"] {
+  --th-page-from: #141418;
+  --th-page-via: #18181c;
+  --th-page-to: #141418;
+
+  --th-surface: rgba(24, 24, 30, 0.8);
+  --th-surface-inset: rgba(14, 14, 18, 0.5);
+
+  --th-border: #2a2a32;
+  --th-border-subtle: #3a3a44;
+
+  --th-text: #e4e4e8;
+  --th-text-secondary: #c8c8d0;
+  --th-text-muted: #9898a4;
+  --th-text-faint: #6c6c78;
+  --th-text-dim: #4c4c58;
+
+  --th-accent: #a1a1aa;
+  --th-accent-hover: #d4d4dc;
+  --th-accent-soft: rgba(161, 161, 170, 0.1);
+  --th-accent-soft-hover: rgba(161, 161, 170, 0.2);
+  --th-accent-border: rgba(161, 161, 170, 0.25);
+  --th-accent-text: #d4d4dc;
+  --th-accent-text-light: #e4e4ec;
+  --th-accent-ring: #a1a1aa;
+
+  --th-secondary: #71717a;
+  --th-secondary-hover: #a1a1aa;
+  --th-secondary-soft: rgba(113, 113, 122, 0.15);
+  --th-secondary-border: rgba(113, 113, 122, 0.3);
+  --th-secondary-text: #d4d4d8;
+
+  --th-tertiary: #52525b;
+  --th-tertiary-soft: rgba(82, 82, 91, 0.2);
+  --th-tertiary-border: rgba(82, 82, 91, 0.3);
+  --th-tertiary-text: #a1a1aa;
+
+  --th-error: #f87171;
+  --th-error-soft: rgba(248, 113, 113, 0.1);
+  --th-error-border: rgba(248, 113, 113, 0.25);
+  --th-success-text: #86efac;
+
+  --th-pal-1: #a1a1aa;
+  --th-pal-1-text: #d4d4dc;
+  --th-pal-2: #71717a;
+  --th-pal-2-text: #a1a1aa;
+  --th-pal-3: #52525b;
+  --th-pal-3-text: #8c8c96;
+  --th-pal-4: #8c8c96;
+  --th-pal-4-text: #c8c8d0;
+  --th-pal-5: #64646e;
+  --th-pal-5-text: #9898a4;
+  --th-pal-6: #3c3c46;
+  --th-pal-6-text: #6c6c78;
+}
+
+/* ── Register semantic tokens with Tailwind v4 ─────────────────────── */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Page gradient */
+  --color-page-from: var(--th-page-from);
+  --color-page-via: var(--th-page-via);
+  --color-page-to: var(--th-page-to);
+
+  /* Surfaces */
+  --color-surface: var(--th-surface);
+  --color-surface-inset: var(--th-surface-inset);
+
+  /* Borders */
+  --color-th-border: var(--th-border);
+  --color-th-border-subtle: var(--th-border-subtle);
+
+  /* Text */
+  --color-th-text: var(--th-text);
+  --color-th-text-secondary: var(--th-text-secondary);
+  --color-th-text-muted: var(--th-text-muted);
+  --color-th-text-faint: var(--th-text-faint);
+  --color-th-text-dim: var(--th-text-dim);
+
+  /* Primary accent */
+  --color-accent: var(--th-accent);
+  --color-accent-hover: var(--th-accent-hover);
+  --color-accent-soft: var(--th-accent-soft);
+  --color-accent-soft-hover: var(--th-accent-soft-hover);
+  --color-accent-border: var(--th-accent-border);
+  --color-accent-text: var(--th-accent-text);
+  --color-accent-text-light: var(--th-accent-text-light);
+  --color-accent-ring: var(--th-accent-ring);
+
+  /* Secondary accent */
+  --color-secondary: var(--th-secondary);
+  --color-secondary-hover: var(--th-secondary-hover);
+  --color-secondary-soft: var(--th-secondary-soft);
+  --color-secondary-border: var(--th-secondary-border);
+  --color-secondary-text: var(--th-secondary-text);
+
+  /* Tertiary accent */
+  --color-tertiary: var(--th-tertiary);
+  --color-tertiary-soft: var(--th-tertiary-soft);
+  --color-tertiary-border: var(--th-tertiary-border);
+  --color-tertiary-text: var(--th-tertiary-text);
+
+  /* Status */
+  --color-th-error: var(--th-error);
+  --color-th-error-soft: var(--th-error-soft);
+  --color-th-error-border: var(--th-error-border);
+  --color-th-success-text: var(--th-success-text);
+
+  /* Palette — decorative category colors */
+  --color-pal-1: var(--th-pal-1);
+  --color-pal-1-text: var(--th-pal-1-text);
+  --color-pal-2: var(--th-pal-2);
+  --color-pal-2-text: var(--th-pal-2-text);
+  --color-pal-3: var(--th-pal-3);
+  --color-pal-3-text: var(--th-pal-3-text);
+  --color-pal-4: var(--th-pal-4);
+  --color-pal-4-text: var(--th-pal-4-text);
+  --color-pal-5: var(--th-pal-5);
+  --color-pal-5-text: var(--th-pal-5-text);
+  --color-pal-6: var(--th-pal-6);
+  --color-pal-6-text: var(--th-pal-6-text);
 }
 
 @media (prefers-color-scheme: dark) {

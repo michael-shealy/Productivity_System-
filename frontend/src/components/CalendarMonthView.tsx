@@ -48,19 +48,19 @@ export default function CalendarMonthView({
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-sm backdrop-blur sm:p-6">
+    <div className="rounded-2xl border border-th-border bg-surface p-4 shadow-sm backdrop-blur sm:p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold" style={{ textWrap: "balance" }}>Month view</h2>
         <div className="flex items-center gap-2">
           {/* Grid/List toggle — only visible on mobile */}
-          <div className="flex rounded-full border border-zinc-700 bg-zinc-950/40 p-0.5 md:hidden">
+          <div className="flex rounded-full border border-th-border-subtle bg-surface-inset p-0.5 md:hidden">
             <button
               type="button"
               onClick={() => setViewMode("grid")}
-              className={`rounded-full px-2.5 py-1 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`rounded-full px-2.5 py-1 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring ${
                 viewMode === "grid"
-                  ? "bg-indigo-500/20 text-indigo-200"
-                  : "text-zinc-400"
+                  ? "bg-accent-soft-hover text-accent-text"
+                  : "text-th-text-muted"
               }`}
               aria-label="Grid view"
             >
@@ -69,23 +69,23 @@ export default function CalendarMonthView({
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className={`rounded-full px-2.5 py-1 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`rounded-full px-2.5 py-1 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring ${
                 viewMode === "list"
-                  ? "bg-indigo-500/20 text-indigo-200"
-                  : "text-zinc-400"
+                  ? "bg-accent-soft-hover text-accent-text"
+                  : "text-th-text-muted"
               }`}
               aria-label="List view"
             >
               List
             </button>
           </div>
-          <span className="text-xs text-zinc-400">{monthLabel}</span>
+          <span className="text-xs text-th-text-muted">{monthLabel}</span>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-zinc-300">
-        <span className="font-semibold text-zinc-400">Calendars shown:</span>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-th-text-secondary">
+        <span className="font-semibold text-th-text-muted">Calendars shown:</span>
         {googleCalendars.length === 0 && (
-          <span className="text-zinc-400">No calendars loaded</span>
+          <span className="text-th-text-muted">No calendars loaded</span>
         )}
         {googleCalendars.map((calendar) => {
           const checked = selectedCalendarIds.includes(calendar.id);
@@ -94,8 +94,8 @@ export default function CalendarMonthView({
               key={calendar.id}
               className={`flex items-center gap-2 rounded-full border px-2 py-1 ${
                 checked
-                  ? "border-indigo-700/50 bg-indigo-500/10 text-indigo-200"
-                  : "border-zinc-800 bg-zinc-950/40 text-zinc-400"
+                  ? "border-accent-border bg-accent-soft text-accent-text"
+                  : "border-th-border bg-surface-inset text-th-text-muted"
               }`}
             >
               <input
@@ -117,7 +117,7 @@ export default function CalendarMonthView({
 
       {/* Grid view — always shown on desktop, toggleable on mobile */}
       <div className={`${viewMode === "list" ? "hidden md:block" : ""}`}>
-        <div className="mt-3 grid grid-cols-7 gap-1 text-sm text-zinc-400 sm:gap-2">
+        <div className="mt-3 grid grid-cols-7 gap-1 text-sm text-th-text-muted sm:gap-2">
           {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
             <span key={`${day}-${index}`} className="text-center font-semibold">
               {day}
@@ -126,7 +126,7 @@ export default function CalendarMonthView({
         </div>
         {/* Horizontal scroll wrapper on mobile for grid */}
         <div className="mt-2 overflow-x-auto md:overflow-x-visible">
-          <div className="grid min-w-[480px] grid-cols-7 gap-1 text-sm text-zinc-200 sm:gap-2 md:min-w-0">
+          <div className="grid min-w-[480px] grid-cols-7 gap-1 text-sm text-th-text sm:gap-2 md:min-w-0">
             {Array.from({ length: monthDays.startOffset }).map((_, index) => (
               <div key={`empty-${index}`} className="h-16 sm:h-20" />
             ))}
@@ -140,14 +140,14 @@ export default function CalendarMonthView({
                   key={dateKey}
                   className={`h-16 rounded-lg border px-1.5 py-1 sm:h-20 sm:px-2 ${
                     isToday
-                      ? "border-indigo-700/60 bg-indigo-500/10"
-                      : "border-zinc-800 bg-zinc-950/40"
+                      ? "border-accent-border bg-accent-soft"
+                      : "border-th-border bg-surface-inset"
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs sm:text-sm">
                     <span className="font-semibold tabular-nums">{dayNumber}</span>
                     {events.length > 0 && (
-                      <span className="text-[10px] text-indigo-300 tabular-nums sm:text-xs">
+                      <span className="text-[10px] text-accent-text tabular-nums sm:text-xs">
                         {events.length}
                       </span>
                     )}
@@ -156,7 +156,7 @@ export default function CalendarMonthView({
                     {events.slice(0, 2).map((event) => (
                       <div
                         key={event.id}
-                        className="truncate text-[9px] text-zinc-300 sm:text-[10px]"
+                        className="truncate text-[9px] text-th-text-secondary sm:text-[10px]"
                         title={event.title}
                       >
                         {event.title}
@@ -173,7 +173,7 @@ export default function CalendarMonthView({
       {/* List view — only on mobile when selected */}
       <div className={`mt-3 md:hidden ${viewMode === "grid" ? "hidden" : ""}`}>
         {daysWithEvents.length === 0 ? (
-          <p className="text-sm text-zinc-400">No events this month.</p>
+          <p className="text-sm text-th-text-muted">No events this month.</p>
         ) : (
           <div className="space-y-2">
             {daysWithEvents.map(({ dateKey, events }) => {
@@ -189,19 +189,19 @@ export default function CalendarMonthView({
                   key={dateKey}
                   className={`rounded-lg border px-3 py-2 ${
                     isToday
-                      ? "border-indigo-700/60 bg-indigo-500/10"
-                      : "border-zinc-800 bg-zinc-950/40"
+                      ? "border-accent-border bg-accent-soft"
+                      : "border-th-border bg-surface-inset"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-zinc-200 tabular-nums">
+                    <span className="text-sm font-medium text-th-text tabular-nums">
                       {isToday ? "Today" : dayLabel}
                     </span>
-                    <span className="text-xs text-indigo-300 tabular-nums">{events.length} event{events.length !== 1 ? "s" : ""}</span>
+                    <span className="text-xs text-accent-text tabular-nums">{events.length} event{events.length !== 1 ? "s" : ""}</span>
                   </div>
                   <div className="mt-1 space-y-1">
                     {events.map((event) => (
-                      <div key={event.id} className="truncate text-xs text-zinc-300">
+                      <div key={event.id} className="truncate text-xs text-th-text-secondary">
                         {event.title}
                       </div>
                     ))}

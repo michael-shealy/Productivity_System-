@@ -102,7 +102,7 @@ const colorOptions = [
   { value: "11", label: "Tomato" },
 ];
 
-const inputClass = "w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+const inputClass = "w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text placeholder:text-th-text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring";
 
 export default function ConnectionsPanel(props: ConnectionsPanelProps) {
   const {
@@ -127,24 +127,24 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
   } = props;
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-sm backdrop-blur sm:p-5">
+    <section className="rounded-2xl border border-th-border bg-surface p-4 shadow-sm backdrop-blur sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold" style={{ textWrap: "balance" }}>Connections</h2>
-          <p className="text-sm text-zinc-300">
+          <p className="text-sm text-th-text-secondary">
             Link accounts to load real tasks and events.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
-            className="rounded-full bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
             onClick={connectTodoist}
             type="button"
           >
             Connect Todoist
           </button>
           <button
-            className="rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="rounded-full bg-secondary px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
             onClick={connectGoogle}
             type="button"
           >
@@ -154,11 +154,11 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {/* Todoist panel */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 px-4 py-3 text-sm">
+        <div className="rounded-xl border border-th-border bg-surface-inset px-4 py-3 text-sm">
           <div className="flex items-center justify-between">
             <span className="font-semibold">Todoist</span>
             <button
-              className="text-xs font-medium text-indigo-300 hover:text-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="text-xs font-medium text-accent-text hover:text-accent-text-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
               onClick={() => loadTodoist()}
               type="button"
             >
@@ -166,9 +166,9 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
             </button>
           </div>
           {todoistError ? (
-            <p className="mt-2 text-xs text-rose-400">{todoistError}</p>
+            <p className="mt-2 text-xs text-th-error">{todoistError}</p>
           ) : (
-            <p className="mt-2 text-xs text-zinc-400">
+            <p className="mt-2 text-xs text-th-text-muted">
               {todoistTasks.length
                 ? `${todoistTasks.length} tasks loaded`
                 : "No tasks loaded yet"}
@@ -178,10 +178,10 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
             {todoistTasks.slice(0, 5).map((task) => (
               <li
                 key={task.id}
-                className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-200"
+                className="rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
               >
                 {editingTaskId === task.id ? (
-                  <div className="mt-2 grid gap-2 text-xs text-zinc-200">
+                  <div className="mt-2 grid gap-2 text-xs text-th-text">
                     <input className={inputClass} value={taskEditForm.content} onChange={(e) => setTaskEditForm((prev) => ({ ...prev, content: e.target.value }))} />
                     <input className={inputClass} placeholder="Description" value={taskEditForm.description} onChange={(e) => setTaskEditForm((prev) => ({ ...prev, description: e.target.value }))} />
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -198,25 +198,25 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
                       <input className={inputClass} placeholder="Parent ID" value={taskEditForm.parent_id} onChange={(e) => setTaskEditForm((prev) => ({ ...prev, parent_id: e.target.value }))} spellCheck={false} />
                     </div>
                     <div className="flex gap-2">
-                      <button type="button" className="rounded-lg bg-indigo-500 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" onClick={saveTodoistTaskEdits}>Save</button>
-                      <button type="button" className="rounded-lg border border-zinc-800 px-3 py-2 text-xs text-zinc-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" onClick={cancelTodoistTaskEdits}>Cancel</button>
+                      <button type="button" className="rounded-lg bg-accent px-3 py-2 text-xs font-medium text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" onClick={saveTodoistTaskEdits}>Save</button>
+                      <button type="button" className="rounded-lg border border-th-border px-3 py-2 text-xs text-th-text-secondary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" onClick={cancelTodoistTaskEdits}>Cancel</button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{task.title}</span>
                     <div className="flex items-center gap-2">
-                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-indigo-300 hover:text-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" onClick={() => updateTodoistTask(task)}>Edit</button>
-                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-emerald-300 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" onClick={() => completeTodoistTask(task.id)}>Complete</button>
-                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-rose-300 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" onClick={() => deleteTodoistTask(task.id)}>Delete</button>
+                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-accent-text hover:text-accent-text-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" onClick={() => updateTodoistTask(task)}>Edit</button>
+                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-secondary-text hover:text-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" onClick={() => completeTodoistTask(task.id)}>Complete</button>
+                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-th-error hover:text-th-error/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" onClick={() => deleteTodoistTask(task.id)}>Delete</button>
                     </div>
                   </div>
                 )}
               </li>
             ))}
           </ul>
-          <div className="mt-4 border-t border-zinc-800 pt-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Create task</p>
+          <div className="mt-4 border-t border-th-border pt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-th-text-muted">Create task</p>
             <div className="mt-2 grid gap-2">
               <input className={inputClass} placeholder="Task title" value={newTaskContent} onChange={(e) => setNewTaskContent(e.target.value)} />
               <input className={inputClass} placeholder="Description" value={newTaskDescription} onChange={(e) => setNewTaskDescription(e.target.value)} />
@@ -233,7 +233,7 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
                 <input className={inputClass} placeholder="Section ID" value={newTaskSectionId} onChange={(e) => setNewTaskSectionId(e.target.value)} spellCheck={false} />
                 <input className={inputClass} placeholder="Parent ID" value={newTaskParentId} onChange={(e) => setNewTaskParentId(e.target.value)} spellCheck={false} />
               </div>
-              <button className="rounded-lg bg-indigo-500 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" type="button" onClick={createTodoistTask} disabled={todoistCreateLoading}>
+              <button className="rounded-lg bg-accent px-3 py-2 text-xs font-medium text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" type="button" onClick={createTodoistTask} disabled={todoistCreateLoading}>
                 {todoistCreateLoading ? "Creating..." : "Add task"}
               </button>
             </div>
@@ -241,11 +241,11 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
         </div>
 
         {/* Google Calendar panel */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 px-4 py-3 text-sm">
+        <div className="rounded-xl border border-th-border bg-surface-inset px-4 py-3 text-sm">
           <div className="flex items-center justify-between">
             <span className="font-semibold">Google Calendar</span>
             <button
-              className="text-xs font-medium text-emerald-300 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="text-xs font-medium text-secondary-text hover:text-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
               onClick={() => loadCalendar()}
               type="button"
             >
@@ -253,9 +253,9 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
             </button>
           </div>
           {calendarError ? (
-            <p className="mt-2 text-xs text-rose-400">{calendarError}</p>
+            <p className="mt-2 text-xs text-th-error">{calendarError}</p>
           ) : (
-            <p className="mt-2 text-xs text-zinc-400">
+            <p className="mt-2 text-xs text-th-text-muted">
               {calendarEvents.length
                 ? `${calendarEvents.length} events loaded`
                 : "No events loaded yet"}
@@ -263,9 +263,9 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
           )}
           <ul className="mt-3 space-y-2">
             {calendarEvents.slice(0, 5).map((event) => (
-              <li key={event.id} className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-200">
+              <li key={event.id} className="rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text">
                 {editingEventId === event.id ? (
-                  <div className="mt-2 grid gap-2 text-xs text-zinc-100">
+                  <div className="mt-2 grid gap-2 text-xs text-th-text">
                     <input className={inputClass} placeholder="Event title" value={eventEditForm.summary} onChange={(e) => setEventEditForm((prev) => ({ ...prev, summary: e.target.value }))} />
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <input className={inputClass} type="datetime-local" value={eventEditForm.start} onChange={(e) => setEventEditForm((prev) => ({ ...prev, start: e.target.value }))} aria-label="Start time" />
@@ -281,24 +281,24 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
                       {colorOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                     </select>
                     <div className="flex gap-2">
-                      <button type="button" className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" onClick={saveCalendarEventEdits}>Save</button>
-                      <button type="button" className="rounded-lg border border-zinc-800 px-3 py-2 text-xs text-zinc-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" onClick={cancelCalendarEventEdits}>Cancel</button>
+                      <button type="button" className="rounded-lg bg-secondary px-3 py-2 text-xs font-medium text-white hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary" onClick={saveCalendarEventEdits}>Save</button>
+                      <button type="button" className="rounded-lg border border-th-border px-3 py-2 text-xs text-th-text-secondary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" onClick={cancelCalendarEventEdits}>Cancel</button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{event.title ?? "Untitled event"}</span>
                     <div className="flex items-center gap-2">
-                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-emerald-300 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" onClick={() => updateCalendarEvent(event)}>Edit</button>
-                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-rose-300 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" onClick={() => deleteCalendarEvent(event)}>Delete</button>
+                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-secondary-text hover:text-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary" onClick={() => updateCalendarEvent(event)}>Edit</button>
+                      <button type="button" className="min-h-[44px] px-2 text-[11px] text-th-error hover:text-th-error/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring" onClick={() => deleteCalendarEvent(event)}>Delete</button>
                     </div>
                   </div>
                 )}
               </li>
             ))}
           </ul>
-          <div className="mt-4 border-t border-zinc-800 pt-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Create event</p>
+          <div className="mt-4 border-t border-th-border pt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-th-text-muted">Create event</p>
             <div className="mt-2 grid gap-2">
               <select className={inputClass} value={selectedCalendarIds[0] ?? ""} onChange={(e) => setSelectedCalendarIds(() => e.target.value ? [e.target.value] : [])}>
                 <option value="">Select calendar</option>
@@ -312,7 +312,7 @@ export default function ConnectionsPanel(props: ConnectionsPanelProps) {
                 <option value="">Default color</option>
                 {colorOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
-              <button className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" type="button" onClick={createCalendarEvent} disabled={calendarCreateLoading}>
+              <button className="rounded-lg bg-secondary px-3 py-2 text-xs font-medium text-white hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary" type="button" onClick={createCalendarEvent} disabled={calendarCreateLoading}>
                 {calendarCreateLoading ? "Creating..." : "Add event"}
               </button>
             </div>

@@ -28,13 +28,18 @@ export const viewport: Viewport = {
   themeColor: "#09090b",
 };
 
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t&&t!=='default'){document.documentElement.setAttribute('data-theme',t);var s={'dawn':'light','focus':'dark','forest':'dark','mono':'dark'};document.documentElement.style.colorScheme=s[t]||'dark';}else{document.documentElement.style.colorScheme='dark';}}catch(e){}})()`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

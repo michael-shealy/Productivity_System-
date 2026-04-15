@@ -575,6 +575,10 @@ export async function loadUserPreferences(
       result.location = { name: loc.name, latitude: loc.latitude, longitude: loc.longitude };
     }
   }
+  const validThemes = ["default", "dawn", "focus", "forest", "mono"];
+  if (typeof prefs.theme === "string" && validThemes.includes(prefs.theme)) {
+    result.theme = prefs.theme as UserPreferences["theme"];
+  }
   return result;
 }
 
@@ -597,6 +601,9 @@ export async function saveUserPreferences(
   }
   if (preferences.location !== undefined) {
     prefsPayload.location = preferences.location;
+  }
+  if (preferences.theme !== undefined) {
+    prefsPayload.theme = preferences.theme;
   }
   await supabase.from("user_preferences").upsert(
     {

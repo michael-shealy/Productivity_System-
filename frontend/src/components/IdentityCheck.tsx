@@ -77,20 +77,20 @@ export default function IdentityCheck({
     : identityQuestions;
 
   return (
-    <section id="identity-check" className="rounded-2xl border border-indigo-900/40 bg-zinc-900/80 p-4 shadow-sm backdrop-blur sm:p-5">
+    <section id="identity-check" className="rounded-2xl border border-accent-border bg-surface p-4 shadow-sm backdrop-blur sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-semibold" style={{ textWrap: "balance" }}>Daily Identity Check</h2>
-          <p className="text-sm text-zinc-300">
+          <p className="text-sm text-th-text-secondary">
             Success is showing up as who you&apos;re becoming.
           </p>
         </div>
-        <div className="rounded-full border border-indigo-900/50 bg-indigo-500/10 px-3 py-1 text-sm text-indigo-200 tabular-nums">
+        <div className="rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-sm text-accent-text tabular-nums">
           {identityViewScore}/5{isIdentityViewToday ? " today" : ""}
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-indigo-900/40 bg-zinc-950/40 px-3 py-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-accent-border bg-surface-inset px-3 py-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-th-text-muted">
           Viewing
         </span>
         <div className="flex items-center gap-1">
@@ -103,12 +103,12 @@ export default function IdentityCheck({
                 `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
               );
             }}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-indigo-800/60 bg-indigo-500/10 text-xs text-indigo-200 hover:bg-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-accent-border bg-accent-soft text-xs text-accent-text hover:bg-accent-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
             aria-label="Previous day"
           >
             &larr;
           </button>
-          <span className="min-w-[8rem] text-center text-sm text-zinc-200">
+          <span className="min-w-[8rem] text-center text-sm text-th-text">
             {isIdentityViewToday
               ? "Today"
               : new Date(identityViewDateKey + "T12:00:00").toLocaleDateString(
@@ -131,7 +131,7 @@ export default function IdentityCheck({
               );
             }}
             disabled={identityViewDateKey >= todayKey}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-indigo-800/60 bg-indigo-500/10 text-xs text-indigo-200 hover:bg-indigo-500/20 disabled:opacity-50 disabled:hover:bg-indigo-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-accent-border bg-accent-soft text-xs text-accent-text hover:bg-accent-soft-hover disabled:opacity-50 disabled:hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
             aria-label="Next day"
           >
             &rarr;
@@ -141,13 +141,13 @@ export default function IdentityCheck({
           <button
             type="button"
             onClick={() => setIdentityViewDateKey(todayKey)}
-            className="rounded bg-indigo-500/20 px-2 py-1 text-xs font-medium text-indigo-200 hover:bg-indigo-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded bg-accent-soft-hover px-2 py-1 text-xs font-medium text-accent-text hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
           >
             Today
           </button>
         )}
         {identityViewLoading && (
-          <span className="text-[11px] text-zinc-400">Loading...</span>
+          <span className="text-[11px] text-th-text-muted">Loading...</span>
         )}
       </div>
 
@@ -159,17 +159,17 @@ export default function IdentityCheck({
               key={question.key}
               type="button"
               onClick={() => toggleIdentityMetric(question.key)}
-              className={`min-h-[44px] rounded-xl border px-3 py-3 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`min-h-[44px] rounded-xl border px-3 py-3 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring ${
                 isActive
-                  ? "border-indigo-700/60 bg-indigo-500/10 text-indigo-100"
-                  : "border-zinc-800 bg-zinc-950/40 text-zinc-300 hover:border-indigo-800/60"
+                  ? "border-accent-border bg-accent-soft text-accent-text"
+                  : "border-th-border bg-surface-inset text-th-text-secondary hover:border-accent-border"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <span className="font-medium">{question.label}</span>
                 <span
                   className={`text-[11px] ${
-                    isActive ? "text-indigo-200" : "text-zinc-500"
+                    isActive ? "text-accent-text" : "text-th-text-faint"
                   }`}
                 >
                   {question.helper}
@@ -179,7 +179,7 @@ export default function IdentityCheck({
           );
         })}
       </div>
-      <p className="mt-3 text-xs text-zinc-400">
+      <p className="mt-3 text-xs text-th-text-muted">
         A strong day is 3&ndash;5 checks. Minimums still count.
       </p>
     </section>

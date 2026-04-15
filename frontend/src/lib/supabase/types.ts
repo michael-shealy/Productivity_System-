@@ -133,6 +133,7 @@ export type UserPreferences = {
   identityQuestions?: IdentityQuestionConfig[];
   aiAdditionalContext?: string;
   location?: WeatherLocation;
+  theme?: "default" | "dawn" | "focus" | "forest" | "mono";
 };
 
 export type DbUserPreferences = {

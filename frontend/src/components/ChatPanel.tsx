@@ -530,29 +530,29 @@ export default function ChatPanel({
 
   return (
     <div
-      className={`overscroll-contain fixed right-0 top-0 bottom-0 z-50 flex w-full flex-col border-l border-zinc-800 bg-zinc-950 transition-transform duration-300 ease-in-out md:w-[400px] ${
+      className={`overscroll-contain fixed right-0 top-0 bottom-0 z-50 flex w-full flex-col border-l border-th-border bg-surface transition-transform duration-300 ease-in-out md:w-[400px] ${
         isOpen ? "translate-x-0" : "translate-x-full"
       }`}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-th-border px-4 py-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-1 text-zinc-400 hover:text-zinc-200 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-1 text-th-text-muted hover:text-th-text md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
             aria-label="Close chat"
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M13 4l-6 6 6 6" />
             </svg>
           </button>
-          <h2 className="text-sm font-medium text-zinc-200">Chat</h2>
+          <h2 className="text-sm font-medium text-th-text">Chat</h2>
           <button
             type="button"
             onClick={handleClearChat}
-            className="rounded px-2 py-1.5 text-xs text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded px-2 py-1.5 text-xs text-th-text-muted hover:text-th-text hover:bg-surface-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
           >
             Clear chat
           </button>
@@ -560,7 +560,7 @@ export default function ChatPanel({
         <button
           type="button"
           onClick={onClose}
-          className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded p-1 text-zinc-500 hover:text-zinc-300 md:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded p-1 text-th-text-faint hover:text-th-text-secondary md:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
           aria-label="Close chat"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
@@ -573,7 +573,7 @@ export default function ChatPanel({
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
         {messages.length === 0 && !streaming && (
           <div className="flex h-full items-center justify-center">
-            <p className="text-sm text-zinc-500">How can I help you today?</p>
+            <p className="text-sm text-th-text-faint">How can I help you today?</p>
           </div>
         )}
 
@@ -583,8 +583,8 @@ export default function ChatPanel({
             <div
               className={`rounded-lg px-3 py-2 text-sm ${
                 msg.role === "user"
-                  ? "ml-8 bg-indigo-900/40 text-zinc-200"
-                  : "mr-8 bg-zinc-900 text-zinc-300"
+                  ? "ml-8 bg-accent-soft text-th-text"
+                  : "mr-8 bg-surface-inset text-th-text-secondary"
               }`}
             >
               {msg.role === "assistant" ? (
@@ -602,41 +602,41 @@ export default function ChatPanel({
                 key={tu.id}
                 className={`mt-2 mr-8 rounded-lg border px-3 py-2 text-xs ${
                   tu.status === "pending"
-                    ? "border-amber-800/60 bg-amber-950/30 text-amber-200"
+                    ? "border-tertiary-border bg-tertiary-soft text-tertiary-text"
                     : tu.status === "executing"
-                    ? "border-blue-800/60 bg-blue-950/30 text-blue-200"
+                    ? "border-accent-border bg-accent-soft text-accent-text"
                     : tu.status === "executed"
-                    ? "border-emerald-800/60 bg-emerald-950/30 text-emerald-200"
+                    ? "border-secondary-border bg-secondary-soft text-secondary-text"
                     : tu.status === "error"
-                    ? "border-red-800/60 bg-red-950/30 text-red-200"
-                    : "border-zinc-800 bg-zinc-900/50 text-zinc-400"
+                    ? "border-th-error-border bg-th-error-soft text-th-error"
+                    : "border-th-border bg-surface-inset text-th-text-muted"
                 }`}
               >
                 <div className="mb-1 font-medium">
                   {tu.status === "executing" ? "Executing..." : describeToolAction(tu.name, tu.input)}
                 </div>
                 {tu.status === "executed" && tu.result && (
-                  <div className="text-emerald-300/80">{tu.result}</div>
+                  <div className="text-secondary-text/80">{tu.result}</div>
                 )}
                 {tu.status === "error" && tu.result && (
-                  <div className="text-red-300/80">{tu.result}</div>
+                  <div className="text-th-error/80">{tu.result}</div>
                 )}
                 {tu.status === "rejected" && (
-                  <div className="text-zinc-500">Skipped</div>
+                  <div className="text-th-text-faint">Skipped</div>
                 )}
                 {tu.status === "pending" && (
                   <div className="mt-2 flex gap-2">
                     <button
                       type="button"
                       onClick={() => executeToolAction(msg.id, tu)}
-                      className="rounded bg-amber-700/60 px-2 py-1 text-xs font-medium text-amber-100 hover:bg-amber-700/80"
+                      className="rounded bg-tertiary/60 px-2 py-1 text-xs font-medium text-tertiary-text hover:bg-tertiary/80"
                     >
                       Confirm
                     </button>
                     <button
                       type="button"
                       onClick={() => rejectToolAction(msg.id, tu.id)}
-                      className="rounded bg-zinc-800 px-2 py-1 text-xs text-zinc-400 hover:text-zinc-200"
+                      className="rounded bg-surface-inset px-2 py-1 text-xs text-th-text-muted hover:text-th-text"
                     >
                       Skip
                     </button>
@@ -649,7 +649,7 @@ export default function ChatPanel({
 
         {/* Streaming text */}
         {streaming && streamingText && (
-          <div className="mr-8 rounded-lg bg-zinc-900 px-3 py-2 text-sm text-zinc-300">
+          <div className="mr-8 rounded-lg bg-surface-inset px-3 py-2 text-sm text-th-text-secondary">
             <div className="whitespace-pre-wrap leading-relaxed">
               <ReactMarkdown>{streamingText}</ReactMarkdown>
             </div>
@@ -660,16 +660,16 @@ export default function ChatPanel({
         {streaming && pendingToolUses.map((tu) => (
           <div
             key={tu.id}
-            className="mt-2 mr-8 rounded-lg border border-amber-800/60 bg-amber-950/30 px-3 py-2 text-xs text-amber-200"
+            className="mt-2 mr-8 rounded-lg border border-tertiary-border bg-tertiary-soft px-3 py-2 text-xs text-tertiary-text"
           >
             <div className="font-medium">{describeToolAction(tu.name, tu.input)}</div>
-            <div className="mt-1 text-amber-300/60">Waiting for response to complete...</div>
+            <div className="mt-1 text-tertiary-text/60">Waiting for response to complete...</div>
           </div>
         ))}
 
         {/* Streaming indicator */}
         {streaming && !streamingText && pendingToolUses.length === 0 && (
-          <div className="mr-8 rounded-lg bg-zinc-900 px-3 py-2 text-sm text-zinc-500">
+          <div className="mr-8 rounded-lg bg-surface-inset px-3 py-2 text-sm text-th-text-faint">
             <span className="animate-pulse">{statusMessage ?? "Thinking..."}</span>
           </div>
         )}
@@ -678,7 +678,7 @@ export default function ChatPanel({
       </div>
 
       {/* Input */}
-      <div className="border-t border-zinc-800 px-4 py-3">
+      <div className="border-t border-th-border px-4 py-3">
         <div className="flex gap-2">
           <input
             ref={inputRef}
@@ -688,13 +688,13 @@ export default function ChatPanel({
             onKeyDown={handleKeyDown}
             placeholder={streaming ? "Waiting for response..." : "Ask anything..."}
             disabled={streaming}
-            className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600 outline-none focus:border-indigo-700 disabled:opacity-50"
+            className="flex-1 rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-sm text-th-text placeholder-th-text-dim outline-none focus:border-accent disabled:opacity-50"
           />
           <button
             type="button"
             onClick={() => sendMessage()}
             disabled={streaming || !input.trim()}
-            className="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Send
           </button>

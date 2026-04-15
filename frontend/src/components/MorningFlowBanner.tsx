@@ -29,18 +29,18 @@ export default function MorningFlowBanner({
   if (morningFlowStatus === "complete") return null;
 
   return (
-    <section className="rounded-2xl border border-indigo-900/50 bg-zinc-900/90 p-4 shadow-sm backdrop-blur sm:p-5">
+    <section className="rounded-2xl border border-accent-border bg-surface p-4 shadow-sm backdrop-blur sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-indigo-300/80">
+          <p className="text-xs uppercase tracking-[0.2em] text-accent-text/80">
             Morning flow
           </p>
           <h2 className="text-lg font-semibold sm:text-xl" style={{ textWrap: "balance" }}>Begin your daily reset</h2>
-          <p className="mt-1 text-sm text-zinc-300">
+          <p className="mt-1 text-sm text-th-text-secondary">
             Ground, choose focus, check identity, then log a minimum practice.
           </p>
         </div>
-        <div className="rounded-full border border-indigo-800/60 bg-indigo-500/10 px-3 py-1 text-xs text-indigo-200 tabular-nums">
+        <div className="rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-xs text-accent-text tabular-nums">
           {morningFlowStepCount}/{morningFlowTotalSteps} steps
         </div>
       </div>
@@ -49,7 +49,7 @@ export default function MorningFlowBanner({
           <button
             type="button"
             onClick={() => setMorningFlowStatus("in_progress")}
-            className="rounded-full bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
           >
             Start morning flow
           </button>
@@ -58,7 +58,7 @@ export default function MorningFlowBanner({
           <button
             type="button"
             onClick={() => setMorningFlowStatus("in_progress")}
-            className="rounded-full border border-indigo-700/60 px-4 py-2.5 text-sm text-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-full border border-accent-border px-4 py-2.5 text-sm text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
           >
             Resume flow
           </button>
@@ -70,10 +70,10 @@ export default function MorningFlowBanner({
               if (!morningFlowComplete) return;
               setMorningFlowStatus("complete");
             }}
-            className={`rounded-full px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+            className={`rounded-full px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
               morningFlowComplete
-                ? "bg-emerald-500 hover:bg-emerald-400"
-                : "bg-emerald-500/30 text-emerald-200"
+                ? "bg-secondary hover:bg-secondary-hover"
+                : "bg-secondary/30 text-secondary-text"
             }`}
             disabled={!morningFlowComplete}
           >
@@ -113,12 +113,12 @@ export default function MorningFlowBanner({
             return (
               <div
                 key={step.id}
-                className="rounded-xl border border-indigo-900/50 bg-indigo-500/10 px-3 py-3 text-sm text-indigo-100"
+                className="rounded-xl border border-accent-border bg-accent-soft px-3 py-3 text-sm text-accent-text"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-medium">{step.label}</p>
-                    <p className="mt-1 text-xs text-indigo-100/80">{step.helper}</p>
+                    <p className="mt-1 text-xs text-accent-text/80">{step.helper}</p>
                   </div>
                   <button
                     type="button"
@@ -128,10 +128,10 @@ export default function MorningFlowBanner({
                         [step.id]: !isDone,
                       }))
                     }
-                    className={`min-h-[44px] min-w-[44px] rounded-full border px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                    className={`min-h-[44px] min-w-[44px] rounded-full border px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring ${
                       isDone
-                        ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-100"
-                        : "border-indigo-700/60 text-indigo-200"
+                        ? "border-secondary/60 bg-secondary-soft text-secondary-text"
+                        : "border-accent-border text-accent-text"
                     }`}
                   >
                     {isDone ? "Done" : "Mark done"}
@@ -141,7 +141,7 @@ export default function MorningFlowBanner({
                   <button
                     type="button"
                     onClick={() => scrollToSection(step.target.replace("#", ""))}
-                    className="text-xs text-indigo-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="text-xs text-accent-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
                   >
                     Jump to section
                   </button>

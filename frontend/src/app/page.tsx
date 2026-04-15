@@ -10,6 +10,9 @@ import { toDateKey, getWeekStartKey, getMonthKey, getYearKey } from "@/lib/date-
 import { computeHabitStats } from "@/lib/habit-stats";
 import { apiFetch } from "@/lib/fetch-helpers";
 import type { WeatherData } from "@/lib/weather";
+import { useTheme } from "@/lib/useTheme";
+import type { ThemeId } from "@/lib/theme";
+import ThemePicker from "@/components/ThemePicker";
 import { createClient } from "@/lib/supabase/client";
 import {
   loadIdentityMetrics,
@@ -248,6 +251,7 @@ export default function Home() {
   const [weeklyReflectionFromDb, setWeeklyReflectionFromDb] = useState(false);
   const [weeklyReflectionEditMode, setWeeklyReflectionEditMode] = useState(false);
   const [fourWeekReviewSaveError, setFourWeekReviewSaveError] = useState<string | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [f3, f3d] = useReducer(focus3Reducer, focus3InitialState);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [taskEditForm, setTaskEditForm] = useState({
@@ -388,6 +392,8 @@ export default function Home() {
     window.location.href = "/login";
   }, [supabase]);
 
+  const { setTheme } = useTheme(userPreferences?.theme as ThemeId | undefined);
+
   // ── Weather ─────────────────────────────────────────────────────────
   const fetchWeather = useCallback(async (lat: number, lng: number, name: string) => {
     setWeatherLoading(true);
@@ -516,45 +522,45 @@ export default function Home() {
   }, [googleCalendars]);
 
   const calendarColorMap: Record<string, string> = {
-    "1": "bg-indigo-500/20 border-indigo-400/40 text-indigo-200",
-    "2": "bg-emerald-500/20 border-emerald-400/40 text-emerald-200",
-    "3": "bg-purple-500/20 border-purple-400/40 text-purple-200",
-    "4": "bg-rose-500/20 border-rose-400/40 text-rose-200",
-    "5": "bg-amber-500/20 border-amber-400/40 text-amber-200",
-    "6": "bg-orange-500/20 border-orange-400/40 text-orange-200",
-    "7": "bg-sky-500/20 border-sky-400/40 text-sky-200",
-    "8": "bg-zinc-500/20 border-zinc-400/40 text-zinc-200",
-    "9": "bg-blue-500/20 border-blue-400/40 text-blue-200",
-    "10": "bg-green-500/20 border-green-400/40 text-green-200",
-    "11": "bg-red-500/20 border-red-400/40 text-red-200",
+    "1": "bg-pal-1/15 border-pal-1/35 text-pal-1-text",
+    "2": "bg-pal-2/15 border-pal-2/35 text-pal-2-text",
+    "3": "bg-pal-3/15 border-pal-3/35 text-pal-3-text",
+    "4": "bg-pal-4/15 border-pal-4/35 text-pal-4-text",
+    "5": "bg-pal-5/15 border-pal-5/35 text-pal-5-text",
+    "6": "bg-pal-5/15 border-pal-5/35 text-pal-5-text",
+    "7": "bg-pal-6/15 border-pal-6/35 text-pal-6-text",
+    "8": "bg-surface-inset border-th-border text-th-text",
+    "9": "bg-pal-6/15 border-pal-6/35 text-pal-6-text",
+    "10": "bg-pal-2/15 border-pal-2/35 text-pal-2-text",
+    "11": "bg-pal-4/15 border-pal-4/35 text-pal-4-text",
   };
 
   const calendarColorClasses = Object.values(calendarColorMap);
 
   const habitStyleVariants = [
     {
-      card: "border-amber-900/50 bg-amber-500/10 text-amber-100",
-      bar: "bg-amber-300/80",
+      card: "border-pal-5/30 bg-pal-5/10 text-pal-5-text",
+      bar: "bg-pal-5/80",
     },
     {
-      card: "border-indigo-900/50 bg-indigo-500/10 text-indigo-100",
-      bar: "bg-indigo-300/80",
+      card: "border-pal-1/30 bg-pal-1/10 text-pal-1-text",
+      bar: "bg-pal-1/80",
     },
     {
-      card: "border-emerald-900/50 bg-emerald-500/10 text-emerald-100",
-      bar: "bg-emerald-300/80",
+      card: "border-pal-2/30 bg-pal-2/10 text-pal-2-text",
+      bar: "bg-pal-2/80",
     },
     {
-      card: "border-rose-900/50 bg-rose-500/10 text-rose-100",
-      bar: "bg-rose-300/80",
+      card: "border-pal-4/30 bg-pal-4/10 text-pal-4-text",
+      bar: "bg-pal-4/80",
     },
     {
-      card: "border-sky-900/50 bg-sky-500/10 text-sky-100",
-      bar: "bg-sky-300/80",
+      card: "border-pal-6/30 bg-pal-6/10 text-pal-6-text",
+      bar: "bg-pal-6/80",
     },
     {
-      card: "border-violet-900/50 bg-violet-500/10 text-violet-100",
-      bar: "bg-violet-300/80",
+      card: "border-pal-3/30 bg-pal-3/10 text-pal-3-text",
+      bar: "bg-pal-3/80",
     },
   ];
 
@@ -565,7 +571,7 @@ export default function Home() {
 
   const getFallbackCalendarColor = (calendarId: string) => {
     if (!calendarId) {
-      return "border-zinc-800 bg-zinc-950/40 text-zinc-200";
+      return "border-th-border bg-surface-inset text-th-text";
     }
     const hash = Array.from(calendarId).reduce((acc, char) => acc + char.charCodeAt(0), 0);
     const index = hash % calendarColorClasses.length;
@@ -2089,14 +2095,14 @@ export default function Home() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-950 via-slate-950 to-indigo-950">
-        <p className="text-sm text-zinc-500">Loading...</p>
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-page-from via-page-via to-page-to">
+        <p className="text-sm text-th-text-faint">Loading...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-zinc-950 via-slate-950 to-indigo-950 font-sans text-zinc-100">
+    <div className="min-h-screen bg-gradient-to-br from-page-from via-page-via to-page-to font-sans text-th-text">
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-8">
         {activeTab === "practice" && (
           <MorningFlowBanner
@@ -2120,19 +2126,20 @@ export default function Home() {
           resetMorningFlow={resetMorningFlow}
           weatherData={weatherData}
           onChangeLocation={() => setShowLocationSetup(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
 
         {/* Location setup prompt — non-blocking, dismissible */}
         {(showLocationSetup || (!userPreferences?.location && !weatherLoading && !authLoading)) && (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <div className="rounded-xl border border-th-border bg-surface/60 p-4">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-th-text-muted">
                 {userPreferences?.location ? "Change your location for weather" : "Set your location for weather-aware suggestions"}
               </p>
               <button
                 type="button"
                 onClick={() => setShowLocationSetup(false)}
-                className="text-xs text-zinc-600 hover:text-zinc-400"
+                className="text-xs text-th-text-dim hover:text-th-text-muted"
               >
                 Dismiss
               </button>
@@ -2141,7 +2148,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={handleUseMyLocation}
-                className="rounded-full border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:border-zinc-500 hover:text-white"
+                className="rounded-full border border-th-border-subtle px-3 py-1.5 text-xs text-th-text-secondary hover:border-th-border hover:text-th-text"
               >
                 Use my location
               </button>
@@ -2151,19 +2158,19 @@ export default function Home() {
                   value={locationSearchQuery}
                   onChange={(e) => setLocationSearchQuery(e.target.value)}
                   placeholder="Search city..."
-                  className="w-48 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-indigo-600 focus:outline-none"
+                  className="w-48 rounded-full border border-th-border-subtle bg-surface px-3 py-1.5 text-xs text-th-text placeholder:text-th-text-dim focus:border-accent focus:outline-none"
                 />
                 {locationSearching && (
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">...</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-th-text-faint">...</span>
                 )}
                 {locationSearchResults.length > 0 && (
-                  <div className="absolute left-0 top-full z-50 mt-1 w-64 rounded-lg border border-zinc-700 bg-zinc-900 shadow-lg">
+                  <div className="absolute left-0 top-full z-50 mt-1 w-64 rounded-lg border border-th-border-subtle bg-surface shadow-lg">
                     {locationSearchResults.map((r, i) => (
                       <button
                         key={i}
                         type="button"
                         onClick={() => saveLocationAndFetchWeather({ name: r.name, latitude: r.latitude, longitude: r.longitude })}
-                        className="block w-full px-3 py-2 text-left text-xs text-zinc-300 hover:bg-zinc-800"
+                        className="block w-full px-3 py-2 text-left text-xs text-th-text-secondary hover:bg-surface"
                       >
                         {r.name}{r.admin1 ? `, ${r.admin1}` : ""}{r.country ? ` — ${r.country}` : ""}
                       </button>
@@ -2180,13 +2187,13 @@ export default function Home() {
             <section className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
               <div
                 id="morning-briefing"
-                className="rounded-2xl border border-indigo-900/50 bg-zinc-900/80 p-5 shadow-sm backdrop-blur"
+                className="rounded-2xl border border-accent-border bg-surface p-5 shadow-sm backdrop-blur"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-semibold">Morning Briefing</h2>
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] uppercase tracking-wide text-zinc-500">AI tone</span>
+                      <span className="text-[11px] uppercase tracking-wide text-th-text-faint">AI tone</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -2194,7 +2201,7 @@ export default function Home() {
                           setUserPreferences(next);
                           if (supabase && user) saveUserPreferences(supabase, user.id, next).catch(() => {});
                         }}
-                        className={`rounded-full px-2.5 py-1 text-xs ${(userPreferences?.aiTone ?? "standard") === "standard" ? "bg-indigo-500/30 text-indigo-200" : "border border-zinc-600 text-zinc-400 hover:text-zinc-200"}`}
+                        className={`rounded-full px-2.5 py-1 text-xs ${(userPreferences?.aiTone ?? "standard") === "standard" ? "bg-accent-soft-hover text-accent-text" : "border border-th-border-subtle text-th-text-muted hover:text-th-text"}`}
                       >
                         Standard
                       </button>
@@ -2205,7 +2212,7 @@ export default function Home() {
                           setUserPreferences(next);
                           if (supabase && user) saveUserPreferences(supabase, user.id, next).catch(() => {});
                         }}
-                        className={`rounded-full px-2.5 py-1 text-xs ${(userPreferences?.aiTone ?? "standard") === "gentle" ? "bg-indigo-500/30 text-indigo-200" : "border border-zinc-600 text-zinc-400 hover:text-zinc-200"}`}
+                        className={`rounded-full px-2.5 py-1 text-xs ${(userPreferences?.aiTone ?? "standard") === "gentle" ? "bg-accent-soft-hover text-accent-text" : "border border-th-border-subtle text-th-text-muted hover:text-th-text"}`}
                       >
                         Gentle
                       </button>
@@ -2215,7 +2222,7 @@ export default function Home() {
                         type="button"
                         onClick={handleMorningBriefingRefresh}
                         disabled={pendingMorningBriefingRefresh}
-                        className="rounded-full border border-indigo-700/60 px-3 py-1 text-xs text-indigo-200 hover:text-white disabled:opacity-50"
+                        className="rounded-full border border-accent-border px-3 py-1 text-xs text-accent-text hover:text-white disabled:opacity-50"
                       >
                         {pendingMorningBriefingRefresh ? "Refreshing..." : "Refresh"}
                       </button>
@@ -2224,22 +2231,22 @@ export default function Home() {
                 </div>
                 {aiBriefing.loading && !morningBriefing ? (
                   <div className="mt-3 space-y-3 animate-pulse">
-                    <div className="h-4 w-3/4 rounded bg-indigo-500/20" />
-                    <div className="h-4 w-1/2 rounded bg-indigo-500/20" />
-                    <div className="h-10 rounded-xl bg-indigo-500/10" />
-                    <div className="h-16 rounded-xl bg-zinc-950/40" />
+                    <div className="h-4 w-3/4 rounded bg-accent-soft-hover" />
+                    <div className="h-4 w-1/2 rounded bg-accent-soft-hover" />
+                    <div className="h-10 rounded-xl bg-accent-soft" />
+                    <div className="h-16 rounded-xl bg-surface-inset" />
                   </div>
                 ) : (
                   <>
-                    <p className="mt-2 text-sm text-zinc-300">
+                    <p className="mt-2 text-sm text-th-text-secondary">
                       {morningBriefing?.headline ?? briefingCopy}
                     </p>
-                    <div className="mt-4 rounded-xl bg-indigo-500/10 px-4 py-3 text-sm text-indigo-200">
+                    <div className="mt-4 rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent-text">
                       {morningBriefing?.valuesFocus ??
                         "Values focus: presence, grounded confidence, relationship care."}
                     </div>
-                    <div className="mt-3 rounded-xl border border-indigo-900/50 bg-zinc-950/40 px-4 py-3 text-xs text-zinc-300">
-                      <p className="font-semibold text-indigo-200">Why this briefing</p>
+                    <div className="mt-3 rounded-xl border border-accent-border bg-surface-inset px-4 py-3 text-xs text-th-text-secondary">
+                      <p className="font-semibold text-accent-text">Why this briefing</p>
                       <ul className="mt-2 space-y-1">
                         {(
                           morningBriefing?.whyBullets ?? [
@@ -2253,7 +2260,7 @@ export default function Home() {
                       </ul>
                     </div>
                     {aiBriefing.error && (
-                      <div className="mt-3 rounded-xl border border-amber-900/50 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+                      <div className="mt-3 rounded-xl border border-tertiary-border bg-tertiary-soft px-4 py-2 text-xs text-tertiary-text">
                         AI briefing unavailable — showing default view. ({aiBriefing.error})
                       </div>
                     )}
@@ -2262,12 +2269,12 @@ export default function Home() {
               </div>
               <div
                 id="focus-3"
-                className="rounded-2xl border border-emerald-900/50 bg-zinc-900/80 p-5 shadow-sm backdrop-blur"
+                className="rounded-2xl border border-secondary-border bg-surface p-5 shadow-sm backdrop-blur"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-lg font-semibold">Focus 3</h2>
-                    <p className="text-sm text-zinc-300">
+                    <p className="text-sm text-th-text-secondary">
                       {f3.aiLoading
                         ? "AI is selecting your Focus 3..."
                         : f3.status === "proposing"
@@ -2280,7 +2287,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={editFocus3}
-                        className="rounded-full border border-emerald-700/60 px-3 py-1 text-xs text-emerald-200 hover:text-white"
+                        className="rounded-full border border-secondary-border px-3 py-1 text-xs text-secondary-text hover:text-white"
                       >
                         Edit
                       </button>
@@ -2292,21 +2299,21 @@ export default function Home() {
                 {(f3.status === "loading" || f3.aiLoading) && (
                   <div className="mt-4 space-y-2">
                     {[0, 1, 2].map((i) => (
-                      <div key={`skeleton-${i}`} className="h-10 animate-pulse rounded-lg bg-emerald-500/10 border border-emerald-900/30" />
+                      <div key={`skeleton-${i}`} className="h-10 animate-pulse rounded-lg bg-secondary-soft border border-secondary-border/30" />
                     ))}
                   </div>
                 )}
 
                 {/* AI error message */}
                 {f3.aiError && (
-                  <p className="mt-2 text-xs text-amber-400">{f3.aiError} — pick your Focus 3 manually below.</p>
+                  <p className="mt-2 text-xs text-tertiary-text">{f3.aiError} — pick your Focus 3 manually below.</p>
                 )}
 
                 {/* Proposing / Editing state — dropdown UI */}
                 {(f3.status === "proposing" || f3.status === "editing") && !f3.aiLoading && (
-                  <div className="mt-3 space-y-2 text-sm text-zinc-200">
+                  <div className="mt-3 space-y-2 text-sm text-th-text">
                     {f3.reasoning && f3.status === "proposing" && (
-                      <p className="text-xs text-emerald-300/80 italic mb-2">{f3.reasoning}</p>
+                      <p className="text-xs text-secondary-text/80 italic mb-2">{f3.reasoning}</p>
                     )}
                     {[0, 1, 2].map((index) => {
                       const currentVal = f3.draft[index]?.id ?? "";
@@ -2314,10 +2321,10 @@ export default function Home() {
                       return (
                         <div
                           key={`focus3-slot-${index}`}
-                          className="rounded-lg border border-emerald-900/50 bg-emerald-500/10 px-3 py-2"
+                          className="rounded-lg border border-secondary-border bg-secondary-soft px-3 py-2"
                         >
                           <select
-                            className="w-full rounded-lg border border-emerald-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                            className="w-full rounded-lg border border-secondary-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                             value={currentVal}
                             onChange={(e) => {
                               const selectedId = e.target.value;
@@ -2354,7 +2361,7 @@ export default function Home() {
                           </select>
                           {isCustom && (
                             <input
-                              className="mt-2 w-full rounded-lg border border-emerald-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                              className="mt-2 w-full rounded-lg border border-secondary-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                               placeholder="Type your focus item..."
                               value={f3.customInputs[index] ?? ""}
                               onChange={(e) =>
@@ -2369,7 +2376,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={saveFocus3Submit}
-                        className="rounded-full bg-emerald-500 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-400"
+                        className="rounded-full bg-secondary px-4 py-2 text-xs font-medium text-white hover:bg-secondary-hover"
                       >
                         {f3.status === "editing" ? "Save changes" : "Submit Focus 3"}
                       </button>
@@ -2377,7 +2384,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={() => f3d({ type: "CANCEL_EDIT" })}
-                          className="rounded-full border border-zinc-800 px-4 py-2 text-xs text-zinc-300 hover:text-white"
+                          className="rounded-full border border-th-border px-4 py-2 text-xs text-th-text-secondary hover:text-white"
                         >
                           Cancel
                         </button>
@@ -2386,7 +2393,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={() => f3d({ type: "CLEAR_MANUAL" })}
-                          className="text-xs text-zinc-400 hover:text-zinc-200 underline"
+                          className="text-xs text-th-text-muted hover:text-th-text underline"
                         >
                           Start from scratch
                         </button>
@@ -2398,15 +2405,15 @@ export default function Home() {
                 {/* Submitted state — locked items */}
                 {f3.status === "submitted" && (
                   <>
-                    <ul className="mt-3 space-y-2 text-sm text-zinc-200">
+                    <ul className="mt-3 space-y-2 text-sm text-th-text">
                       {f3.items.map((item) => (
                         <li
                           key={item.id}
-                          className="rounded-lg border border-emerald-900/50 bg-emerald-500/10 px-3 py-2"
+                          className="rounded-lg border border-secondary-border bg-secondary-soft px-3 py-2"
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-medium">{item.label}</span>
-                            <span className="text-[11px] text-emerald-300">
+                            <span className="text-[11px] text-secondary-text">
                               {item.type}
                             </span>
                           </div>
@@ -2414,7 +2421,7 @@ export default function Home() {
                       ))}
                     </ul>
                     {f3.reasoning && (
-                      <p className="mt-2 text-xs text-zinc-400 italic">{f3.reasoning}</p>
+                      <p className="mt-2 text-xs text-th-text-muted italic">{f3.reasoning}</p>
                     )}
                   </>
                 )}
@@ -2442,31 +2449,31 @@ export default function Home() {
 
             <section
               id="habit-checkin"
-              className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 shadow-sm backdrop-blur"
+              className="rounded-2xl border border-th-border bg-surface p-5 shadow-sm backdrop-blur"
             >
               <h2 className="text-lg font-semibold">Habit Check‑in</h2>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-300">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-th-text-secondary">
                 <p>
                   Pattern-first tracking that reinforces showing up, not perfection.
                 </p>
                 <button
                   type="button"
                   onClick={loadHabitHistory}
-                  className="rounded-full bg-amber-500 px-4 py-2 text-xs font-medium text-white hover:bg-amber-400"
+                  className="rounded-full bg-tertiary px-4 py-2 text-xs font-medium text-white hover:bg-tertiary/80"
                   disabled={habitLoading}
                 >
                   {habitLoading ? "Loading..." : "Load habit history"}
                 </button>
               </div>
-              <p className="mt-2 text-xs text-zinc-400">
+              <p className="mt-2 text-xs text-th-text-muted">
                 Minimum practice = one quick habit check-in (or a small amount entry) to keep
                 identity momentum.
               </p>
               {habitError && (
-                <p className="mt-2 text-xs text-rose-400">{habitError}</p>
+                <p className="mt-2 text-xs text-th-error">{habitError}</p>
               )}
-              <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+              <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-th-border bg-surface-inset px-3 py-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-th-text-muted">
                   Viewing
                 </span>
                 <div className="flex items-center gap-1">
@@ -2480,12 +2487,12 @@ export default function Home() {
                       );
                       setHabitError(null);
                     }}
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-zinc-600 bg-zinc-800/80 text-xs text-zinc-200 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-th-border-subtle bg-surface-inset text-xs text-th-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
                     aria-label="Previous day"
                   >
                     ←
                   </button>
-                  <span className="min-w-[8rem] text-center text-sm text-zinc-200">
+                  <span className="min-w-[8rem] text-center text-sm text-th-text">
                     {habitViewDateKey === todayKey
                       ? "Today"
                       : new Date(habitViewDateKey + "T12:00:00").toLocaleDateString(
@@ -2509,7 +2516,7 @@ export default function Home() {
                       setHabitError(null);
                     }}
                     disabled={habitViewDateKey >= todayKey}
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-zinc-600 bg-zinc-800/80 text-xs text-zinc-200 hover:bg-zinc-700 disabled:opacity-50 disabled:hover:bg-zinc-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-th-border-subtle bg-surface-inset text-xs text-th-text hover:bg-surface disabled:opacity-50 disabled:hover:bg-surface-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
                     aria-label="Next day"
                   >
                     →
@@ -2522,26 +2529,26 @@ export default function Home() {
                       setHabitViewDateKey(todayKey);
                       setHabitError(null);
                     }}
-                    className="rounded bg-amber-500/20 px-2 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/30"
+                    className="rounded bg-tertiary-soft px-2 py-1 text-xs font-medium text-tertiary-text hover:bg-tertiary-soft/80"
                   >
                     Today
                   </button>
                 )}
               </div>
-              <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-3 text-xs text-zinc-200">
+              <div className="mt-4 rounded-xl border border-th-border bg-surface-inset px-3 py-3 text-xs text-th-text">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-th-text-muted">
                     Overall habit momentum
                   </p>
-                  <span className="text-[11px] text-zinc-400">
+                  <span className="text-[11px] text-th-text-muted">
                     {habitViewDateKey === todayKey
                       ? `Today ${habitSummaryForViewDate.viewDateCount}/${habitSummary.total}`
                       : `${new Date(habitViewDateKey + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric" })} ${habitSummaryForViewDate.viewDateCount}/${habitSummary.total}`}
                   </span>
                 </div>
-                <div className="mt-2 h-2 w-full rounded-full bg-zinc-900/70">
+                <div className="mt-2 h-2 w-full rounded-full bg-surface-inset">
                   <div
-                    className="h-full rounded-full bg-emerald-400/70"
+                    className="h-full rounded-full bg-secondary"
                     style={{
                       width: habitSummary.total
                         ? `${Math.round(
@@ -2551,7 +2558,7 @@ export default function Home() {
                     }}
                   />
                 </div>
-                <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-400">
+                <div className="mt-3 flex items-center justify-between text-[11px] text-th-text-muted">
                   <span>
                     Weekly {habitSummary.weekCount}/{habitSummary.total}
                   </span>
@@ -2562,9 +2569,9 @@ export default function Home() {
                     </span>
                   )}
                 </div>
-                <div className="mt-2 h-2 w-full rounded-full bg-zinc-900/70">
+                <div className="mt-2 h-2 w-full rounded-full bg-surface-inset">
                   <div
-                    className="h-full rounded-full bg-indigo-400/70"
+                    className="h-full rounded-full bg-accent/70"
                     style={{
                       width: habitSummary.total
                         ? `${Math.round(
@@ -2576,51 +2583,51 @@ export default function Home() {
                 </div>
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
-                <div className="rounded-xl border border-amber-900/40 bg-zinc-950/40 px-3 py-3 text-xs text-zinc-200">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                <div className="rounded-xl border border-tertiary-border bg-surface-inset px-3 py-3 text-xs text-th-text">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-th-text-muted">
                     Weekly practice review
                   </p>
-                  <p className="mt-2 text-sm text-amber-100">
+                  <p className="mt-2 text-sm text-tertiary-text">
                     {habitSummary.total === 0
                       ? "Load history to see weekly patterns."
                       : `Week-to-date: ${habitSummary.weekCount}/${habitSummary.total} practices touched.`}
                   </p>
                   {habitSummary.bestHabit && (
-                    <p className="mt-2 text-[11px] text-amber-100/80">
+                    <p className="mt-2 text-[11px] text-tertiary-text/80">
                       Most consistent: {habitSummary.bestHabit.title} ·{" "}
                       {habitSummary.bestHabit.adherenceLast365}% last 365 days
                     </p>
                   )}
                 </div>
-                <div className="rounded-xl border border-emerald-900/40 bg-zinc-950/40 px-3 py-3 text-xs text-zinc-200">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                <div className="rounded-xl border border-secondary-border bg-surface-inset px-3 py-3 text-xs text-th-text">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-th-text-muted">
                     Minimums are valid
                   </p>
-                  <p className="mt-2 text-sm text-emerald-100">
+                  <p className="mt-2 text-sm text-secondary-text">
                     70–80% consistency is the target. Minimums protect identity momentum.
                   </p>
-                  <p className="mt-2 text-[11px] text-emerald-100/80">
+                  <p className="mt-2 text-[11px] text-secondary-text/80">
                     Choose the minimum version when energy is low.
                   </p>
                 </div>
               </div>
               {/* Weekly reflection — habit review loop (Sundays, or reminder if previous week not filled) */}
               {showWeeklyReflectionSection && (
-              <div className="mt-6 rounded-xl border border-zinc-700/50 bg-zinc-950/40 px-4 py-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+              <div className="mt-6 rounded-xl border border-th-border-subtle bg-surface-inset px-4 py-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-th-text-muted">
                   Weekly reflection
                 </p>
                 {isSunday ? (
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-th-text-faint">
                     Take a few minutes to reflect on the week that just ended (Sunday evening).
                   </p>
                 ) : (
-                  <p className="mt-1 text-sm text-amber-200/90">
-                    You didn’t fill out last week’s reflection. Complete it below for the week of {previousWeekRangeLabel}.
+                  <p className="mt-1 text-sm text-tertiary-text/90">
+                    You didn&apos;t fill out last week&apos;s reflection. Complete it below for the week of {previousWeekRangeLabel}.
                   </p>
                 )}
                 {previousWeekHabitSummary.total > 0 && (
-                  <p className="mt-3 text-sm text-zinc-200">
+                  <p className="mt-3 text-sm text-th-text">
                     Last week: {previousWeekHabitSummary.weekCount} of {previousWeekHabitSummary.total} practices touched.
                   </p>
                 )}
@@ -2629,32 +2636,32 @@ export default function Home() {
                     {weeklyReflectionFromDb && !weeklyReflectionEditMode ? (
                       <>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900/50 px-2.5 py-1 text-[11px] font-medium text-emerald-200">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-soft px-2.5 py-1 text-[11px] font-medium text-secondary-text">
                             <span aria-hidden>✓</span> Submitted
                           </span>
                         </div>
                         <div>
-                          <p className="text-[11px] font-medium text-zinc-400">What went well?</p>
-                          <p className="mt-1 text-sm text-zinc-200 whitespace-pre-wrap">{weeklyReflection.whatWentWell || "—"}</p>
+                          <p className="text-[11px] font-medium text-th-text-muted">What went well?</p>
+                          <p className="mt-1 text-sm text-th-text whitespace-pre-wrap">{weeklyReflection.whatWentWell || "—"}</p>
                         </div>
                         <div>
-                          <p className="text-[11px] font-medium text-zinc-400">What mattered?</p>
-                          <p className="mt-1 text-sm text-zinc-200 whitespace-pre-wrap">{weeklyReflection.whatMattered || "—"}</p>
+                          <p className="text-[11px] font-medium text-th-text-muted">What mattered?</p>
+                          <p className="mt-1 text-sm text-th-text whitespace-pre-wrap">{weeklyReflection.whatMattered || "—"}</p>
                         </div>
                         <div>
-                          <p className="text-[11px] font-medium text-zinc-400">Learnings?</p>
-                          <p className="mt-1 text-sm text-zinc-200 whitespace-pre-wrap">{weeklyReflection.learnings || "—"}</p>
+                          <p className="text-[11px] font-medium text-th-text-muted">Learnings?</p>
+                          <p className="mt-1 text-sm text-th-text whitespace-pre-wrap">{weeklyReflection.learnings || "—"}</p>
                         </div>
                         <div>
-                          <p className="text-[11px] font-medium text-zinc-400">Am I more capable than I was 7 days ago?</p>
-                          <p className="mt-1 text-sm text-zinc-200">
+                          <p className="text-[11px] font-medium text-th-text-muted">Am I more capable than I was 7 days ago?</p>
+                          <p className="mt-1 text-sm text-th-text">
                             {weeklyReflection.capabilityGrowth === true ? "Yes" : weeklyReflection.capabilityGrowth === false ? "No" : "—"}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setWeeklyReflectionEditMode(true)}
-                          className="rounded-full border border-zinc-600 bg-transparent px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800/80"
+                          className="rounded-full border border-th-border-subtle bg-transparent px-4 py-2 text-xs font-medium text-th-text-secondary hover:bg-surface"
                         >
                           Edit submission
                         </button>
@@ -2662,7 +2669,7 @@ export default function Home() {
                     ) : (
                       <>
                         <div>
-                          <label className="block text-[11px] font-medium text-zinc-400">
+                          <label className="block text-[11px] font-medium text-th-text-muted">
                             What went well?
                           </label>
                           <textarea
@@ -2673,12 +2680,12 @@ export default function Home() {
                               )
                             }
                             rows={2}
-                            className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-500 focus:border-amber-600/50 focus:outline-none focus:ring-1 focus:ring-amber-600/50"
+                            className="mt-1 w-full rounded-md border border-th-border-subtle bg-surface-inset px-3 py-2 text-sm text-th-text placeholder:text-th-text-dim focus:border-tertiary/50 focus:outline-none focus:ring-1 focus:ring-tertiary/50"
                             placeholder="What showed up for you?"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-medium text-zinc-400">
+                          <label className="block text-[11px] font-medium text-th-text-muted">
                             What mattered?
                           </label>
                           <textarea
@@ -2689,12 +2696,12 @@ export default function Home() {
                               )
                             }
                             rows={2}
-                            className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-500 focus:border-amber-600/50 focus:outline-none focus:ring-1 focus:ring-amber-600/50"
+                            className="mt-1 w-full rounded-md border border-th-border-subtle bg-surface-inset px-3 py-2 text-sm text-th-text placeholder:text-th-text-dim focus:border-tertiary/50 focus:outline-none focus:ring-1 focus:ring-tertiary/50"
                             placeholder="What felt meaningful?"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-medium text-zinc-400">
+                          <label className="block text-[11px] font-medium text-th-text-muted">
                             Learnings?
                           </label>
                           <textarea
@@ -2705,16 +2712,16 @@ export default function Home() {
                               )
                             }
                             rows={2}
-                            className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-500 focus:border-amber-600/50 focus:outline-none focus:ring-1 focus:ring-amber-600/50"
+                            className="mt-1 w-full rounded-md border border-th-border-subtle bg-surface-inset px-3 py-2 text-sm text-th-text placeholder:text-th-text-dim focus:border-tertiary/50 focus:outline-none focus:ring-1 focus:ring-tertiary/50"
                             placeholder="What did you learn or notice?"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-medium text-zinc-400">
+                          <label className="block text-[11px] font-medium text-th-text-muted">
                             Am I more capable than I was 7 days ago?
                           </label>
                           <div className="mt-2 flex flex-wrap items-center gap-3">
-                            <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-200">
+                            <label className="flex cursor-pointer items-center gap-2 text-sm text-th-text">
                               <input
                                 type="radio"
                                 name="capability_growth"
@@ -2724,11 +2731,11 @@ export default function Home() {
                                     prev ? { ...prev, capabilityGrowth: true } : null
                                   )
                                 }
-                                className="rounded-full border-zinc-600 bg-zinc-800 text-amber-500 focus:ring-amber-500/50"
+                                className="rounded-full border-th-border-subtle bg-surface-inset text-tertiary focus:ring-tertiary/50"
                               />
                               Yes
                             </label>
-                            <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-200">
+                            <label className="flex cursor-pointer items-center gap-2 text-sm text-th-text">
                               <input
                                 type="radio"
                                 name="capability_growth"
@@ -2738,12 +2745,12 @@ export default function Home() {
                                     prev ? { ...prev, capabilityGrowth: false } : null
                                   )
                                 }
-                                className="rounded-full border-zinc-600 bg-zinc-800 text-amber-500 focus:ring-amber-500/50"
+                                className="rounded-full border-th-border-subtle bg-surface-inset text-tertiary focus:ring-tertiary/50"
                               />
                               No
                             </label>
                             {weeklyReflectionSaving && (
-                              <span className="text-[11px] text-zinc-500">Saving…</span>
+                              <span className="text-[11px] text-th-text-faint">Saving…</span>
                             )}
                           </div>
                         </div>
@@ -2766,7 +2773,7 @@ export default function Home() {
                               setWeeklyReflectionSaving(false);
                             }
                           }}
-                          className="rounded-full bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-500 disabled:opacity-50"
+                          className="rounded-full bg-tertiary px-4 py-2 text-xs font-medium text-white hover:bg-tertiary/80 disabled:opacity-50"
                         >
                           {weeklyReflectionSaving ? "Saving…" : "Save"}
                         </button>
@@ -2777,39 +2784,39 @@ export default function Home() {
               </div>
               )}
               {periodEndDateForFourWeek && (
-              <div className="mt-6 rounded-xl border border-violet-900/50 bg-zinc-950/40 px-4 py-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+              <div className="mt-6 rounded-xl border border-accent-border bg-surface-inset px-4 py-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-th-text-muted">
                   4-Week review
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-th-text-faint">
                   Every 4 Sundays: reflect on the past four weeks and align with goals.
                 </p>
                 {previousFourWeekNotes && (
-                  <div className="mt-3 rounded-lg border border-violet-800/40 bg-zinc-900/40 px-3 py-2">
-                    <p className="text-[11px] font-medium text-zinc-400">Last period you noted</p>
-                    <p className="mt-1 text-xs text-zinc-300">
+                  <div className="mt-3 rounded-lg border border-accent-border bg-surface-inset px-3 py-2">
+                    <p className="text-[11px] font-medium text-th-text-muted">Last period you noted</p>
+                    <p className="mt-1 text-xs text-th-text-secondary">
                       {previousFourWeekNotes.length > 200 ? previousFourWeekNotes.slice(0, 200) + "…" : previousFourWeekNotes}
                     </p>
                   </div>
                 )}
                 {fourWeekReflections.length > 0 && (
                   <div className="mt-4 space-y-3">
-                    <p className="text-[11px] font-medium text-zinc-400">What mattered & learnings (last 4 weeks)</p>
+                    <p className="text-[11px] font-medium text-th-text-muted">What mattered & learnings (last 4 weeks)</p>
                     {fourWeekReflections.map((r) => {
                       const start = new Date(r.weekStartDate + "T12:00:00");
                       const end = new Date(start);
                       end.setDate(end.getDate() + 6);
                       const label = start.toLocaleDateString([], { month: "short", day: "numeric" }) + " – " + end.toLocaleDateString([], { month: "short", day: "numeric" });
                       return (
-                        <div key={r.weekStartDate} className="rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 py-2 text-xs text-zinc-200">
-                          <p className="text-[11px] font-medium text-violet-300/90">{label}</p>
+                        <div key={r.weekStartDate} className="rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text">
+                          <p className="text-[11px] font-medium text-accent-text/90">{label}</p>
                           {(r.whatMattered || r.learnings) ? (
                             <>
                               {r.whatMattered && <p className="mt-1 whitespace-pre-wrap">What mattered: {r.whatMattered}</p>}
                               {r.learnings && <p className="mt-1 whitespace-pre-wrap">Learnings: {r.learnings}</p>}
                             </>
                           ) : (
-                            <p className="mt-1 text-zinc-500">No reflection for this week.</p>
+                            <p className="mt-1 text-th-text-faint">No reflection for this week.</p>
                           )}
                         </div>
                       );
@@ -2819,18 +2826,18 @@ export default function Home() {
                 {fourWeekReviewExists && !fourWeekReviewEditMode ? (
                   <div className="mt-4 space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900/50 px-2.5 py-1 text-[11px] font-medium text-emerald-200">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-soft px-2.5 py-1 text-[11px] font-medium text-secondary-text">
                         <span aria-hidden>✓</span> Submitted
                       </span>
                       {fourWeekReviewSavedAt && (
-                        <span className="text-[11px] text-zinc-500">
+                        <span className="text-[11px] text-th-text-faint">
                           Saved {new Date(fourWeekReviewSavedAt).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}
                         </span>
                       )}
                     </div>
                     <div>
-                      <p className="text-[11px] font-medium text-zinc-400">Goals this period supported</p>
-                      <p className="mt-1 text-sm text-zinc-200">
+                      <p className="text-[11px] font-medium text-th-text-muted">Goals this period supported</p>
+                      <p className="mt-1 text-sm text-th-text">
                         {fourWeekReviewGoalIds.length > 0
                           ? fourWeekReviewGoalIds.map((id) => userGoals.find((g) => g.id === id)?.title).filter(Boolean).join(", ") || "—"
                           : "None"}
@@ -2838,14 +2845,14 @@ export default function Home() {
                     </div>
                     {fourWeekReviewNotes && (
                       <div>
-                        <p className="text-[11px] font-medium text-zinc-400">Anything to adjust</p>
-                        <p className="mt-1 text-sm text-zinc-200 whitespace-pre-wrap">{fourWeekReviewNotes}</p>
+                        <p className="text-[11px] font-medium text-th-text-muted">Anything to adjust</p>
+                        <p className="mt-1 text-sm text-th-text whitespace-pre-wrap">{fourWeekReviewNotes}</p>
                       </div>
                     )}
                     <button
                       type="button"
                       onClick={() => setFourWeekReviewEditMode(true)}
-                      className="rounded-full border border-zinc-600 bg-transparent px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800/80"
+                      className="rounded-full border border-th-border-subtle bg-transparent px-4 py-2 text-xs font-medium text-th-text-secondary hover:bg-surface-inset"
                     >
                       Edit submission
                     </button>
@@ -2853,12 +2860,12 @@ export default function Home() {
                 ) : (
                   <div className="mt-4 space-y-4">
                     <div>
-                      <label className="block text-[11px] font-medium text-zinc-400">
+                      <label className="block text-[11px] font-medium text-th-text-muted">
                         Which goals did this 4-week period support? (select all that apply)
                       </label>
                       <div className="mt-2 flex flex-col gap-2">
                         {userGoals.filter((g) => g.active).map((g) => (
-                          <label key={g.id} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-200">
+                          <label key={g.id} className="flex cursor-pointer items-center gap-2 text-sm text-th-text">
                             <input
                               type="checkbox"
                               checked={fourWeekReviewGoalIds.includes(g.id)}
@@ -2869,18 +2876,18 @@ export default function Home() {
                                   setFourWeekReviewGoalIds((prev) => prev.filter((id) => id !== g.id));
                                 }
                               }}
-                              className="rounded border-zinc-600 bg-zinc-800 text-violet-500 focus:ring-violet-500/50"
+                              className="rounded border-th-border-subtle bg-surface-inset text-accent focus:ring-accent-ring/50"
                             />
                             {g.title}
                           </label>
                         ))}
                         {userGoals.filter((g) => g.active).length === 0 && (
-                          <p className="text-xs text-zinc-500">No active goals.</p>
+                          <p className="text-xs text-th-text-faint">No active goals.</p>
                         )}
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-zinc-400">
+                      <label className="block text-[11px] font-medium text-th-text-muted">
                         Anything to adjust in your systems? (optional)
                       </label>
                       <textarea
@@ -2888,11 +2895,11 @@ export default function Home() {
                         onChange={(e) => setFourWeekReviewNotes(e.target.value)}
                         rows={2}
                         placeholder="What's working? What needs a tweak?"
-                        className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-500 focus:border-violet-600/50 focus:outline-none focus:ring-1 focus:ring-violet-600/50"
+                        className="mt-1 w-full rounded-md border border-th-border-subtle bg-surface-inset px-3 py-2 text-sm text-th-text placeholder:text-th-text-dim focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/50"
                       />
                     </div>
                     {fourWeekReviewSaveError && (
-                      <p className="text-xs text-red-400">{fourWeekReviewSaveError}</p>
+                      <p className="text-xs text-th-error">{fourWeekReviewSaveError}</p>
                     )}
                     <button
                       type="button"
@@ -2927,7 +2934,7 @@ export default function Home() {
                         }
                       }}
                       disabled={fourWeekReviewSaving}
-                      className="rounded-full bg-violet-600 px-4 py-2 text-xs font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+                      className="rounded-full bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-50"
                     >
                       {fourWeekReviewSaving ? "Saving…" : "Save 4-week review"}
                     </button>
@@ -2937,7 +2944,7 @@ export default function Home() {
               )}
               <div className="mt-4 grid gap-3 md:grid-cols-2">
                 {habitStats.length === 0 && (
-                  <div className="rounded-lg border border-dashed border-amber-900/50 bg-zinc-950/40 px-3 py-3 text-xs text-zinc-400">
+                  <div className="rounded-lg border border-dashed border-tertiary-border bg-surface-inset px-3 py-3 text-xs text-th-text-muted">
                     No habit history loaded yet.
                   </div>
                 )}
@@ -3017,7 +3024,7 @@ export default function Home() {
                             <div className="flex items-start gap-2 min-w-0">
                               {viewDateGoalMet && (
                                 <span
-                                  className="mt-0.5 shrink-0 rounded-full bg-emerald-500/20 text-emerald-400"
+                                  className="mt-0.5 shrink-0 rounded-full bg-secondary-soft text-secondary-text"
                                   role="img"
                                   aria-label={
                                     isDaily
@@ -3047,12 +3054,12 @@ export default function Home() {
                               )}
                               <div className="min-w-0">
                                 <p className="font-medium">{habit.title}</p>
-                                <p className="text-xs text-amber-100/80">
+                                <p className="text-xs text-tertiary-text/80">
                                   Goal: {habit.count} · {habit.period}
                                 </p>
                               </div>
                             </div>
-                            <div className="text-right text-[11px] text-amber-200">
+                            <div className="text-right text-[11px] text-tertiary-text">
                               <p>
                                 {habit.kind === "amount"
                                   ? `${sumLast7} last 7 days`
@@ -3069,12 +3076,12 @@ export default function Home() {
                                   <span
                                     key={`${habit.id}-day-${index}`}
                                     className={`h-2 w-6 rounded-full ${
-                                      value > 0 ? habitStyle.bar : "bg-zinc-900/70"
-                                    } ${index === 6 ? "ring-1 ring-amber-400/50" : ""}`}
+                                      value > 0 ? habitStyle.bar : "bg-surface-inset"
+                                    } ${index === 6 ? "ring-1 ring-tertiary/50" : ""}`}
                                   />
                                 ))}
                               </div>
-                              <p className="mt-1.5 text-[11px] text-amber-100/70">
+                              <p className="mt-1.5 text-[11px] text-tertiary-text/70">
                                 {habit.kind === "amount"
                                   ? `${sumLast7} in last 7 days`
                                   : `${sumLast7} check-ins`}
@@ -3082,25 +3089,25 @@ export default function Home() {
                             </div>
                             <div className="flex items-start gap-3 shrink-0">
                               <div className="flex flex-col items-center gap-1">
-                                <span className="text-[10px] text-amber-100/60">Streak</span>
-                                <span className={`flex h-9 w-9 items-center justify-center rounded-full border border-amber-700/40 bg-zinc-950/30 text-sm font-semibold text-amber-200`}>
+                                <span className="text-[10px] text-tertiary-text/60">Streak</span>
+                                <span className={`flex h-9 w-9 items-center justify-center rounded-full border border-tertiary-border bg-surface-inset text-sm font-semibold text-tertiary-text`}>
                                   {activeStreak}
                                 </span>
-                                <span className="text-[9px] text-amber-100/40">{isDaily ? "days" : "weeks"}</span>
+                                <span className="text-[9px] text-tertiary-text/40">{isDaily ? "days" : "weeks"}</span>
                               </div>
                               <div className="flex flex-col items-center gap-1">
-                                <span className="text-[10px] text-amber-100/60">Best</span>
-                                <span className={`flex h-9 w-9 items-center justify-center rounded-full border border-amber-700/40 bg-zinc-950/30 text-sm font-semibold text-amber-200`}>
+                                <span className="text-[10px] text-tertiary-text/60">Best</span>
+                                <span className={`flex h-9 w-9 items-center justify-center rounded-full border border-tertiary-border bg-surface-inset text-sm font-semibold text-tertiary-text`}>
                                   {longestStreak}
                                 </span>
-                                <span className="text-[9px] text-amber-100/40">{isDaily ? "days" : "weeks"}</span>
+                                <span className="text-[9px] text-tertiary-text/40">{isDaily ? "days" : "weeks"}</span>
                               </div>
                             </div>
                           </div>
                         </button>
-                        <div className={`mt-3 rounded-lg border bg-zinc-950/40 px-3 py-2 text-xs text-zinc-200 ${habitStyle.card}`}>
+                        <div className={`mt-3 rounded-lg border bg-surface-inset px-3 py-2 text-xs text-th-text ${habitStyle.card}`}>
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-[11px] font-semibold text-zinc-200/80">
+                            <p className="text-[11px] font-semibold text-th-text/80">
                               {habitViewDateKey === todayKey ? "Log today" : "Log for this day"}
                             </p>
                             <button
@@ -3118,14 +3125,14 @@ export default function Home() {
                                 <div className="flex items-center gap-2">
                                   <button
                                     type="button"
-                                    className="rounded-full border border-zinc-700 px-2 py-1 text-xs text-zinc-200 hover:text-white disabled:opacity-50"
+                                    className="rounded-full border border-th-border-subtle px-2 py-1 text-xs text-th-text hover:text-th-text disabled:opacity-50"
                                     onClick={() => removeLatestHabitSessionForDate(habit.id, habitViewDateKey)}
                                     disabled={habitSaving}
                                   >
                                     −
                                   </button>
                                   <input
-                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                    className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                     placeholder="Amount"
                                     value={habitLogInputs[habit.id]?.amount ?? ""}
                                     onChange={(event) =>
@@ -3140,21 +3147,21 @@ export default function Home() {
                                   />
                                   <button
                                     type="button"
-                                    className="rounded-full border border-zinc-700 px-2 py-1 text-xs text-zinc-200 hover:text-white disabled:opacity-50"
+                                    className="rounded-full border border-th-border-subtle px-2 py-1 text-xs text-th-text hover:text-th-text disabled:opacity-50"
                                     onClick={() => logHabitForDate(habit.id, habitViewDateKey, 1)}
                                     disabled={habitSaving || habitViewDateKey > todayKey}
                                   >
                                     +
                                   </button>
                                 </div>
-                                <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-400">
+                                <div className="rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text-muted">
                                   Use +/- for quick logs. Type for bigger entries.
                                 </div>
                               </>
                             ) : (
                               <button
                                 type="button"
-                                className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-200 hover:text-white disabled:opacity-50"
+                                className="rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text hover:text-th-text disabled:opacity-50"
                                 disabled={habitSaving || habitViewDateKey > todayKey}
                                 onClick={() =>
                                   habitSessions.some((session) => {
@@ -3196,8 +3203,8 @@ export default function Home() {
                               );
                             if (sessionsOnViewDate.length === 0) return null;
                             return (
-                              <div className="mt-3 border-t border-zinc-800 pt-3">
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                              <div className="mt-3 border-t border-th-border pt-3">
+                                <p className="text-[11px] font-semibold uppercase tracking-wide text-th-text-muted">
                                   On this day
                                 </p>
                                 <ul className="mt-2 space-y-1.5">
@@ -3210,7 +3217,7 @@ export default function Home() {
                                     return (
                                       <li
                                         key={session.id}
-                                        className="flex flex-wrap items-center gap-2 rounded border border-zinc-800 bg-zinc-900/40 px-2 py-1.5 text-xs"
+                                        className="flex flex-wrap items-center gap-2 rounded border border-th-border bg-surface-inset px-2 py-1.5 text-xs"
                                       >
                                         {isEditing ? (
                                           <>
@@ -3219,7 +3226,7 @@ export default function Home() {
                                                 type="number"
                                                 min={0}
                                                 step={0.1}
-                                                className="w-16 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-zinc-100"
+                                                className="w-16 rounded border border-th-border-subtle bg-surface-inset px-2 py-1 text-th-text"
                                                 value={inputs.amount}
                                                 onChange={(e) =>
                                                   setSessionEditInputs((prev) => ({
@@ -3234,7 +3241,7 @@ export default function Home() {
                                               />
                                             )}
                                             <input
-                                              className="min-w-0 flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-zinc-100"
+                                              className="min-w-0 flex-1 rounded border border-th-border-subtle bg-surface-inset px-2 py-1 text-th-text"
                                               placeholder="Note"
                                               value={inputs.note}
                                               onChange={(e) =>
@@ -3250,7 +3257,7 @@ export default function Home() {
                                             />
                                             <button
                                               type="button"
-                                              className="rounded bg-amber-500/80 px-2 py-1 text-[11px] font-medium text-white hover:bg-amber-500 disabled:opacity-50"
+                                              className="rounded bg-tertiary/80 px-2 py-1 text-[11px] font-medium text-white hover:bg-tertiary disabled:opacity-50"
                                               onClick={() => saveSessionEdit(session.id)}
                                               disabled={habitSaving}
                                             >
@@ -3258,7 +3265,7 @@ export default function Home() {
                                             </button>
                                             <button
                                               type="button"
-                                              className="rounded border border-zinc-600 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-800"
+                                              className="rounded border border-th-border-subtle px-2 py-1 text-[11px] text-th-text-secondary hover:bg-surface-inset"
                                               onClick={() => {
                                                 setEditingSessionId(null);
                                               }}
@@ -3268,14 +3275,14 @@ export default function Home() {
                                           </>
                                         ) : (
                                           <>
-                                            <span className="text-zinc-200">
+                                            <span className="text-th-text">
                                               {habit.kind === "amount"
                                                 ? `${session.amount ?? 0}${session.data ? ` · ${session.data}` : ""}`
                                                 : session.data || "Check"}
                                             </span>
                                             <button
                                               type="button"
-                                              className="text-[11px] text-amber-200 hover:text-amber-100"
+                                              className="text-[11px] text-tertiary-text hover:text-tertiary"
                                               onClick={() => {
                                                 setEditingSessionId(session.id);
                                                 setSessionEditInputs((prev) => ({
@@ -3291,7 +3298,7 @@ export default function Home() {
                                             </button>
                                             <button
                                               type="button"
-                                              className="text-[11px] text-rose-300 hover:text-rose-200"
+                                              className="text-[11px] text-th-error hover:text-th-error"
                                               onClick={() => removeHabitSessionById(session.id)}
                                               disabled={habitSaving}
                                             >
@@ -3308,34 +3315,34 @@ export default function Home() {
                           })()}
                         </div>
                         {(isExpanded || expandedHabitId !== null) && (
-                          <div className="mt-4 space-y-3 text-xs text-zinc-200">
+                          <div className="mt-4 space-y-3 text-xs text-th-text">
                             <div className="grid gap-2 sm:grid-cols-2">
-                              <div className="rounded-md border border-amber-900/40 bg-zinc-950/40 px-3 py-2">
-                                <p className="text-[11px] text-amber-100/80">Last 7 days</p>
+                              <div className="rounded-md border border-tertiary-border bg-surface-inset px-3 py-2">
+                                <p className="text-[11px] text-tertiary-text/80">Last 7 days</p>
                                 <p className="text-sm font-medium">
                                   {habit.kind === "amount"
                                     ? `${sumLast7} total`
                                     : `${sumLast7} check-ins`}
                                 </p>
                               </div>
-                              <div className="rounded-md border border-amber-900/40 bg-zinc-950/40 px-3 py-2">
-                                <p className="text-[11px] text-amber-100/80">
+                              <div className="rounded-md border border-tertiary-border bg-surface-inset px-3 py-2">
+                                <p className="text-[11px] text-tertiary-text/80">
                                   Consistency (365d)
                                 </p>
                                 <p className="text-sm font-medium">
                                   {adherenceLast365}% of {isDaily ? "days" : "weeks"}
                                 </p>
                               </div>
-                              <div className="rounded-md border border-amber-900/40 bg-zinc-950/40 px-3 py-2">
-                                <p className="text-[11px] text-amber-100/80">
+                              <div className="rounded-md border border-tertiary-border bg-surface-inset px-3 py-2">
+                                <p className="text-[11px] text-tertiary-text/80">
                                   Consistency ({new Date().getFullYear()})
                                 </p>
                                 <p className="text-sm font-medium">
                                   {adherenceCurrentYear}% of {isDaily ? "days" : "weeks"}
                                 </p>
                               </div>
-                              <div className="rounded-md border border-amber-900/40 bg-zinc-950/40 px-3 py-2">
-                                <p className="text-[11px] text-amber-100/80">
+                              <div className="rounded-md border border-tertiary-border bg-surface-inset px-3 py-2">
+                                <p className="text-[11px] text-tertiary-text/80">
                                   Successful periods
                                 </p>
                                 <p className="text-sm font-medium">
@@ -3346,20 +3353,20 @@ export default function Home() {
                               </div>
                             </div>
 
-                            <div className="rounded-md border border-zinc-900/40 bg-zinc-950/40 px-3 py-2">
-                              <p className="text-[11px] text-amber-100/80">Tracking span</p>
+                            <div className="rounded-md border border-th-border bg-surface-inset px-3 py-2">
+                              <p className="text-[11px] text-tertiary-text/80">Tracking span</p>
                               <p className="mt-1 text-sm font-medium">
                                 {isDaily ? totalDays : totalWeeks}{" "}
                                 {isDaily ? "days tracked" : "weeks tracked"}
                               </p>
                             </div>
 
-                            <div className="rounded-md border border-zinc-900/40 bg-zinc-950/40 px-3 py-2 sm:col-span-2">
+                            <div className="rounded-md border border-th-border bg-surface-inset px-3 py-2 sm:col-span-2">
                               <div className="flex items-center justify-between">
-                                <p className="text-[11px] text-amber-100/80">Edit habit</p>
+                                <p className="text-[11px] text-tertiary-text/80">Edit habit</p>
                                 <button
                                   type="button"
-                                  className="text-[11px] text-amber-200 hover:text-amber-100"
+                                  className="text-[11px] text-tertiary-text hover:text-tertiary"
                                   onClick={() => {
                                     setHabitEditId(habit.id);
                                     setHabitEditInputs((prev) => ({
@@ -3380,7 +3387,7 @@ export default function Home() {
                               {habitEditId === habit.id && (
                                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                                   <input
-                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                    className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                     value={habitEditInputs[habit.id]?.title ?? ""}
                                     onChange={(event) =>
                                       setHabitEditInputs((prev) => ({
@@ -3399,7 +3406,7 @@ export default function Home() {
                                     }
                                   />
                                   <input
-                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                    className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                     value={habitEditInputs[habit.id]?.type ?? ""}
                                     onChange={(event) =>
                                       setHabitEditInputs((prev) => ({
@@ -3418,7 +3425,7 @@ export default function Home() {
                                     }
                                   />
                                   <select
-                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                    className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                     value={habitEditInputs[habit.id]?.kind ?? habit.kind}
                                     onChange={(event) =>
                                       setHabitEditInputs((prev) => ({
@@ -3440,7 +3447,7 @@ export default function Home() {
                                     <option value="amount">Amount</option>
                                   </select>
                                   <input
-                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                    className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                     value={habitEditInputs[habit.id]?.count ?? String(habit.count)}
                                     onChange={(event) =>
                                       setHabitEditInputs((prev) => ({
@@ -3459,7 +3466,7 @@ export default function Home() {
                                     }
                                   />
                                   <input
-                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                    className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                     value={habitEditInputs[habit.id]?.period ?? habit.period}
                                     onChange={(event) =>
                                       setHabitEditInputs((prev) => ({
@@ -3480,14 +3487,14 @@ export default function Home() {
                                   <div className="flex gap-2">
                                     <button
                                       type="button"
-                                      className="rounded-full bg-amber-500 px-3 py-1 text-[11px] font-medium text-white hover:bg-amber-400"
+                                      className="rounded-full bg-tertiary px-3 py-1 text-[11px] font-medium text-white hover:bg-tertiary/80"
                                       onClick={() => saveHabitEdits(habit.id)}
                                     >
                                       Save
                                     </button>
                                     <button
                                       type="button"
-                                      className="rounded-full border border-zinc-800 px-3 py-1 text-[11px] text-zinc-300 hover:text-white"
+                                      className="rounded-full border border-th-border px-3 py-1 text-[11px] text-th-text-secondary hover:text-th-text"
                                       onClick={() => setHabitEditId(null)}
                                     >
                                       Cancel
@@ -3497,9 +3504,9 @@ export default function Home() {
                               )}
                             </div>
 
-                            <div className="rounded-md border border-amber-900/40 bg-zinc-950/40 px-3 py-2">
+                            <div className="rounded-md border border-tertiary-border bg-surface-inset px-3 py-2">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="text-[11px] text-amber-100/80">
+                                <p className="text-[11px] text-tertiary-text/80">
                                   {habit.kind === "amount"
                                     ? "Amount frequency"
                                     : "Success frequency"}
@@ -3512,8 +3519,8 @@ export default function Home() {
                                       onClick={() => setHabitDetailView(view)}
                                       className={`rounded-full border px-2 py-1 ${
                                         habitDetailView === view
-                                          ? "border-amber-400/60 bg-amber-400/20 text-amber-100"
-                                          : "border-zinc-800 text-zinc-400"
+                                          ? "border-tertiary/60 bg-tertiary/20 text-tertiary-text"
+                                          : "border-th-border text-th-text-muted"
                                       }`}
                                     >
                                       {view}
@@ -3534,14 +3541,14 @@ export default function Home() {
                                       className="flex flex-1 flex-col items-center gap-1"
                                       title={`${item.label}: ${rawValue}`}
                                     >
-                                      <span className="text-[10px] text-amber-100/80">
+                                      <span className="text-[10px] text-tertiary-text/80">
                                         {rawValue}
                                       </span>
                                       <div
                                         className={`w-full rounded-full ${habitStyle.bar}`}
                                         style={{ height }}
                                       />
-                                      <span className="text-[10px] text-zinc-400">
+                                      <span className="text-[10px] text-th-text-muted">
                                         {habitDetailView === "day"
                                           ? item.label
                                           : habitDetailView === "month"
@@ -3555,10 +3562,10 @@ export default function Home() {
                                 })}
                               </div>
                               {totalPages > 1 && (
-                                <div className="mt-3 flex items-center justify-between text-[10px] text-zinc-400">
+                                <div className="mt-3 flex items-center justify-between text-[10px] text-th-text-muted">
                                   <button
                                     type="button"
-                                    className="rounded-full border border-zinc-800 px-2 py-1 hover:text-white"
+                                    className="rounded-full border border-th-border px-2 py-1 hover:text-th-text"
                                     onClick={() =>
                                       setHabitSeriesPageByHabit((prev) => ({
                                         ...prev,
@@ -3574,7 +3581,7 @@ export default function Home() {
                                   </span>
                                   <button
                                     type="button"
-                                    className="rounded-full border border-zinc-800 px-2 py-1 hover:text-white"
+                                    className="rounded-full border border-th-border px-2 py-1 hover:text-th-text"
                                     onClick={() =>
                                       setHabitSeriesPageByHabit((prev) => ({
                                         ...prev,
@@ -3590,23 +3597,23 @@ export default function Home() {
                             </div>
 
                             {habitDetailView === "month" && (
-                              <div className="rounded-md border border-amber-900/40 bg-zinc-950/40 px-3 py-3">
+                              <div className="rounded-md border border-tertiary-border bg-surface-inset px-3 py-3">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <p className="text-[11px] text-amber-100/80">
+                                  <p className="text-[11px] text-tertiary-text/80">
                                     Month detail (tap a day)
                                   </p>
-                                  <span className="text-[10px] text-zinc-400">
+                                  <span className="text-[10px] text-th-text-muted">
                                     {monthLabel}
                                   </span>
                                 </div>
-                                <div className="mt-3 grid grid-cols-7 gap-2 text-[10px] text-zinc-400">
+                                <div className="mt-3 grid grid-cols-7 gap-2 text-[10px] text-th-text-muted">
                                   {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
                                     <span key={`${habit.id}-month-${day}-${index}`} className="text-center">
                                       {day}
                                     </span>
                                   ))}
                                 </div>
-                                <div className="mt-2 grid grid-cols-7 gap-2 text-[10px] text-zinc-200">
+                                <div className="mt-2 grid grid-cols-7 gap-2 text-[10px] text-th-text">
                                   {Array.from({ length: monthDays.startOffset }).map((_, index) => (
                                     <div key={`${habit.id}-month-empty-${index}`} className="h-10" />
                                   ))}
@@ -3630,22 +3637,22 @@ export default function Home() {
                                         }
                                         className={`flex h-10 flex-col items-center justify-center rounded-md border px-1 ${
                                           isSelected
-                                            ? "border-amber-400/70 bg-amber-400/10"
-                                            : "border-zinc-800 bg-zinc-950/40"
+                                            ? "border-tertiary/70 bg-tertiary/10"
+                                            : "border-th-border bg-surface-inset"
                                         }`}
                                       >
                                         <span className="font-semibold">{dayNumber}</span>
-                                        <span className="text-[9px] text-amber-100/80">
+                                        <span className="text-[9px] text-tertiary-text/80">
                                           {value > 0 ? value : ""}
                                         </span>
                                       </button>
                                     );
                                   })}
                                 </div>
-                                <div className="mt-3 rounded-md border border-zinc-900/40 bg-zinc-950/40 px-3 py-2 text-[11px] text-zinc-200">
+                                <div className="mt-3 rounded-md border border-th-border bg-surface-inset px-3 py-2 text-[11px] text-th-text">
                                   {habitMonthFocusByHabit[habit.id] ? (
                                     <>
-                                      <p className="text-[11px] text-amber-100/80">
+                                      <p className="text-[11px] text-tertiary-text/80">
                                         {habitMonthFocusByHabit[habit.id]}
                                       </p>
                                       {habitSessions.filter((session) => {
@@ -3656,7 +3663,7 @@ export default function Home() {
                                           toDateKey(parsed) === habitMonthFocusByHabit[habit.id]
                                         );
                                       }).length === 0 ? (
-                                        <p className="mt-1 text-zinc-400">No sessions logged.</p>
+                                        <p className="mt-1 text-th-text-muted">No sessions logged.</p>
                                       ) : (
                                         <div className="mt-1 space-y-1">
                                           {habitSessions
@@ -3684,7 +3691,7 @@ export default function Home() {
                                                   className="flex items-center justify-between"
                                                 >
                                                   <span>{time}</span>
-                                                  <span className="text-amber-100/80">
+                                                  <span className="text-tertiary-text/80">
                                                     {habit.kind === "amount"
                                                       ? amount
                                                       : "check-in"}
@@ -3696,7 +3703,7 @@ export default function Home() {
                                       )}
                                     </>
                                   ) : (
-                                    <p className="text-zinc-400">
+                                    <p className="text-th-text-muted">
                                       Select a day to see the practice details.
                                     </p>
                                   )}
@@ -3717,30 +3724,30 @@ export default function Home() {
         {activeTab === "tasks" && (
           <>
             <section className="grid gap-4">
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 shadow-sm backdrop-blur">
+              <div className="rounded-2xl border border-th-border bg-surface p-5 shadow-sm backdrop-blur">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold">
                     Tasks ({hasTodoist ? dueTodayTasks.length : 12})
                   </h2>
-                  <span className="text-xs text-zinc-400">
+                  <span className="text-xs text-th-text-muted">
                     {hasTodoist ? "Live from Todoist" : "Grouped for low stress"}
                   </span>
                 </div>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-th-text-muted">
                       Due Today
                     </p>
-                    <ul className="mt-2 space-y-2 text-sm text-zinc-200">
+                    <ul className="mt-2 space-y-2 text-sm text-th-text">
                       {focusTasks.map((task) => (
                         <li
                           key={task.id}
-                          className="rounded-lg border border-indigo-900/50 bg-indigo-500/10 px-3 py-2"
+                          className="rounded-lg border border-accent-border bg-accent-soft px-3 py-2"
                         >
                           {editingTaskId === task.id ? (
-                            <div className="mt-2 grid gap-2 text-xs text-zinc-200">
+                            <div className="mt-2 grid gap-2 text-xs text-th-text">
                               <input
-                                className="w-full rounded-lg border border-indigo-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                className="w-full rounded-lg border border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                 value={taskEditForm.content}
                                 onChange={(event) =>
                                   setTaskEditForm((prev) => ({
@@ -3750,7 +3757,7 @@ export default function Home() {
                                 }
                               />
                               <input
-                                className="w-full rounded-lg border border-indigo-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                className="w-full rounded-lg border border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                 placeholder="Description"
                                 value={taskEditForm.description}
                                 onChange={(event) =>
@@ -3762,7 +3769,7 @@ export default function Home() {
                               />
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 <input
-                                  className="w-full rounded-lg border border-indigo-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   placeholder="Due (e.g., tomorrow 5pm)"
                                   value={taskEditForm.due_string}
                                   onChange={(event) =>
@@ -3773,7 +3780,7 @@ export default function Home() {
                                   }
                                 />
                                 <input
-                                  className="w-full rounded-lg border border-indigo-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   placeholder="Priority (1-4)"
                                   value={taskEditForm.priority}
                                   onChange={(event) =>
@@ -3785,7 +3792,7 @@ export default function Home() {
                                 />
                               </div>
                               <input
-                                className="w-full rounded-lg border border-indigo-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                className="w-full rounded-lg border border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                 placeholder="Labels (comma)"
                                 value={taskEditForm.labels}
                                 onChange={(event) =>
@@ -3797,7 +3804,7 @@ export default function Home() {
                               />
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                                 <select
-                                  className="w-full rounded-lg border border-indigo-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   value={taskEditForm.project_id}
                                   onChange={(event) =>
                                     setTaskEditForm((prev) => ({
@@ -3814,7 +3821,7 @@ export default function Home() {
                                   ))}
                                 </select>
                                 <input
-                                  className="w-full rounded-lg border border-indigo-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   placeholder="Section ID"
                                   value={taskEditForm.section_id}
                                   onChange={(event) =>
@@ -3825,7 +3832,7 @@ export default function Home() {
                                   }
                                 />
                                 <input
-                                  className="w-full rounded-lg border border-indigo-900/50 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   placeholder="Parent ID"
                                   value={taskEditForm.parent_id}
                                   onChange={(event) =>
@@ -3839,14 +3846,14 @@ export default function Home() {
                               <div className="flex gap-2">
                                 <button
                                   type="button"
-                                  className="rounded-lg bg-indigo-500 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-400"
+                                  className="rounded-lg bg-accent px-3 py-2 text-xs font-medium text-white hover:bg-accent-hover"
                                   onClick={saveTodoistTaskEdits}
                                 >
                                   Save
                                 </button>
                                 <button
                                   type="button"
-                                  className="rounded-lg border border-indigo-900/50 px-3 py-2 text-xs text-zinc-200 hover:text-white"
+                                  className="rounded-lg border border-accent-border px-3 py-2 text-xs text-th-text hover:text-th-text"
                                   onClick={cancelTodoistTaskEdits}
                                 >
                                   Cancel
@@ -3856,27 +3863,27 @@ export default function Home() {
                           ) : (
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-medium">{task.title}</span>
-                              <div className="flex items-center gap-2 text-[11px] text-indigo-300">
+                              <div className="flex items-center gap-2 text-[11px] text-accent-text">
                                 <span>P{task.priority ?? 1}</span>
                                 {hasTodoist && (
                                   <>
                                     <button
                                       type="button"
-                                      className="text-[11px] text-indigo-200 hover:text-indigo-100"
+                                      className="text-[11px] text-accent-text hover:text-accent-text-light"
                                       onClick={() => updateTodoistTask(task)}
                                     >
                                       Edit
                                     </button>
                                     <button
                                       type="button"
-                                      className="text-[11px] text-emerald-200 hover:text-emerald-100"
+                                      className="text-[11px] text-secondary-text hover:text-secondary-hover"
                                       onClick={() => completeTodoistTask(task.id)}
                                     >
                                       Complete
                                     </button>
                                     <button
                                       type="button"
-                                      className="text-[11px] text-rose-200 hover:text-rose-100"
+                                      className="text-[11px] text-th-error hover:text-th-error"
                                       onClick={() => deleteTodoistTask(task.id)}
                                     >
                                       Delete
@@ -3886,7 +3893,7 @@ export default function Home() {
                               </div>
                             </div>
                           )}
-                          <div className="mt-1 text-[11px] text-zinc-400">
+                          <div className="mt-1 text-[11px] text-th-text-muted">
                             {task.due?.dateTime ?? task.due?.date ?? "No due date"} ·{" "}
                             {task.projectId
                               ? todoistProjects.find((p) => p.id === task.projectId)
@@ -3896,26 +3903,26 @@ export default function Home() {
                         </li>
                       ))}
                       {hasTodoist && focusTasks.length === 0 && (
-                        <li className="rounded-lg border border-dashed border-indigo-900/40 bg-zinc-950/30 px-3 py-2 text-xs text-zinc-400">
+                        <li className="rounded-lg border border-dashed border-accent-border bg-surface-inset px-3 py-2 text-xs text-th-text-muted">
                           No tasks due today.
                         </li>
                       )}
                     </ul>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-th-text-muted">
                       Remaining Tasks
                     </p>
-                    <ul className="mt-2 space-y-2 text-sm text-zinc-200">
+                    <ul className="mt-2 space-y-2 text-sm text-th-text">
                       {remainingTasks.map((task) => (
                         <li
                           key={task.id}
-                          className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2"
+                          className="rounded-lg border border-th-border bg-surface-inset px-3 py-2"
                         >
                           {editingTaskId === task.id ? (
-                            <div className="mt-2 grid gap-2 text-xs text-zinc-200">
+                            <div className="mt-2 grid gap-2 text-xs text-th-text">
                               <input
-                                className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                 value={taskEditForm.content}
                                 onChange={(event) =>
                                   setTaskEditForm((prev) => ({
@@ -3925,7 +3932,7 @@ export default function Home() {
                                 }
                               />
                               <input
-                                className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                 placeholder="Description"
                                 value={taskEditForm.description}
                                 onChange={(event) =>
@@ -3937,7 +3944,7 @@ export default function Home() {
                               />
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 <input
-                                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   placeholder="Due (e.g., tomorrow 5pm)"
                                   value={taskEditForm.due_string}
                                   onChange={(event) =>
@@ -3948,7 +3955,7 @@ export default function Home() {
                                   }
                                 />
                                 <input
-                                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   placeholder="Priority (1-4)"
                                   value={taskEditForm.priority}
                                   onChange={(event) =>
@@ -3960,7 +3967,7 @@ export default function Home() {
                                 />
                               </div>
                               <input
-                                className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                 placeholder="Labels (comma)"
                                 value={taskEditForm.labels}
                                 onChange={(event) =>
@@ -3972,7 +3979,7 @@ export default function Home() {
                               />
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                                 <select
-                                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   value={taskEditForm.project_id}
                                   onChange={(event) =>
                                     setTaskEditForm((prev) => ({
@@ -3989,7 +3996,7 @@ export default function Home() {
                                   ))}
                                 </select>
                                 <input
-                                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   placeholder="Section ID"
                                   value={taskEditForm.section_id}
                                   onChange={(event) =>
@@ -4000,7 +4007,7 @@ export default function Home() {
                                   }
                                 />
                                 <input
-                                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                                  className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                                   placeholder="Parent ID"
                                   value={taskEditForm.parent_id}
                                   onChange={(event) =>
@@ -4014,14 +4021,14 @@ export default function Home() {
                               <div className="flex gap-2">
                                 <button
                                   type="button"
-                                  className="rounded-lg bg-indigo-500 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-400"
+                                  className="rounded-lg bg-accent px-3 py-2 text-xs font-medium text-white hover:bg-accent-hover"
                                   onClick={saveTodoistTaskEdits}
                                 >
                                   Save
                                 </button>
                                 <button
                                   type="button"
-                                  className="rounded-lg border border-zinc-800 px-3 py-2 text-xs text-zinc-300 hover:text-white"
+                                  className="rounded-lg border border-th-border px-3 py-2 text-xs text-th-text-secondary hover:text-th-text"
                                   onClick={cancelTodoistTaskEdits}
                                 >
                                   Cancel
@@ -4031,27 +4038,27 @@ export default function Home() {
                           ) : (
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-medium">{task.title}</span>
-                              <div className="flex items-center gap-2 text-[11px] text-zinc-400">
+                              <div className="flex items-center gap-2 text-[11px] text-th-text-muted">
                                 <span>P{task.priority ?? 1}</span>
                                 {hasTodoist && (
                                   <>
                                     <button
                                       type="button"
-                                      className="text-[11px] text-indigo-200 hover:text-indigo-100"
+                                      className="text-[11px] text-accent-text hover:text-accent-text-light"
                                       onClick={() => updateTodoistTask(task)}
                                     >
                                       Edit
                                     </button>
                                     <button
                                       type="button"
-                                      className="text-[11px] text-emerald-200 hover:text-emerald-100"
+                                      className="text-[11px] text-secondary-text hover:text-secondary-hover"
                                       onClick={() => completeTodoistTask(task.id)}
                                     >
                                       Complete
                                     </button>
                                     <button
                                       type="button"
-                                      className="text-[11px] text-rose-200 hover:text-rose-100"
+                                      className="text-[11px] text-th-error hover:text-th-error"
                                       onClick={() => deleteTodoistTask(task.id)}
                                     >
                                       Delete
@@ -4061,7 +4068,7 @@ export default function Home() {
                               </div>
                             </div>
                           )}
-                          <div className="mt-1 text-[11px] text-zinc-400">
+                          <div className="mt-1 text-[11px] text-th-text-muted">
                             {task.due?.dateTime ?? task.due?.date ?? "No due date"} ·{" "}
                             {task.projectId
                               ? todoistProjects.find((p) => p.id === task.projectId)
@@ -4083,14 +4090,14 @@ export default function Home() {
                 selectedCalendarIds={selectedCalendarIds}
                 setSelectedCalendarIds={setSelectedCalendarIds}
               />
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 shadow-sm backdrop-blur">
+              <div className="rounded-2xl border border-th-border bg-surface p-5 shadow-sm backdrop-blur">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold">Today’s agenda</h2>
-                  <span className="text-xs text-zinc-400">
+                  <span className="text-xs text-th-text-muted">
                     {hasCalendar ? "Live from Google" : "Sample agenda"}
                   </span>
                 </div>
-                <ul className="mt-3 space-y-2 text-sm text-zinc-200">
+                <ul className="mt-3 space-y-2 text-sm text-th-text">
                   {(hasCalendar
                     ? todayAgendaEvents
                     : [
@@ -4102,13 +4109,13 @@ export default function Home() {
                     <li
                       key={event.id}
                   className={`rounded-lg border px-3 py-2 ${
-                    hasCalendar ? getEventColorClass(event) : "border-zinc-800 bg-zinc-950/40 text-zinc-200"
+                    hasCalendar ? getEventColorClass(event) : "border-th-border bg-surface-inset text-th-text"
                   }`}
                     >
                   {editingEventId === event.id ? (
-                    <div className="mt-2 grid gap-2 text-xs text-zinc-100">
+                    <div className="mt-2 grid gap-2 text-xs text-th-text">
                       <input
-                        className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                        className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                         placeholder="Event title"
                         value={eventEditForm.summary}
                         onChange={(eventInput) =>
@@ -4120,7 +4127,7 @@ export default function Home() {
                       />
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <input
-                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                          className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                           type="datetime-local"
                           value={eventEditForm.start}
                           onChange={(eventInput) =>
@@ -4131,7 +4138,7 @@ export default function Home() {
                           }
                         />
                         <input
-                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                          className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                           type="datetime-local"
                           value={eventEditForm.end}
                           onChange={(eventInput) =>
@@ -4143,7 +4150,7 @@ export default function Home() {
                         />
                       </div>
                       <input
-                        className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                        className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                         placeholder="Location"
                         value={eventEditForm.location}
                         onChange={(eventInput) =>
@@ -4154,7 +4161,7 @@ export default function Home() {
                         }
                       />
                       <select
-                        className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                        className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                         value={eventEditForm.calendarId}
                         onChange={(eventInput) =>
                           setEventEditForm((prev) => ({
@@ -4171,7 +4178,7 @@ export default function Home() {
                         ))}
                       </select>
                       <select
-                        className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-100"
+                        className="w-full rounded-lg border border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text"
                         value={eventEditForm.colorId}
                         onChange={(eventInput) =>
                           setEventEditForm((prev) => ({
@@ -4196,14 +4203,14 @@ export default function Home() {
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-400"
+                          className="rounded-lg bg-secondary px-3 py-2 text-xs font-medium text-white hover:bg-secondary-hover"
                           onClick={saveCalendarEventEdits}
                         >
                           Save
                         </button>
                         <button
                           type="button"
-                          className="rounded-lg border border-zinc-800 px-3 py-2 text-xs text-zinc-200 hover:text-white"
+                          className="rounded-lg border border-th-border px-3 py-2 text-xs text-th-text hover:text-th-text"
                           onClick={cancelCalendarEventEdits}
                         >
                           Cancel
@@ -4220,14 +4227,14 @@ export default function Home() {
                         <div className="flex items-center gap-2 text-[11px]">
                           <button
                             type="button"
-                            className="text-emerald-200 hover:text-emerald-100"
+                            className="text-secondary-text hover:text-secondary-hover"
                             onClick={() => updateCalendarEvent(event)}
                           >
                             Edit
                           </button>
                           <button
                             type="button"
-                            className="text-rose-200 hover:text-rose-100"
+                            className="text-th-error hover:text-th-error"
                             onClick={() => deleteCalendarEvent(event)}
                           >
                             Delete
@@ -4239,7 +4246,7 @@ export default function Home() {
                     </li>
                   ))}
                   {hasCalendar && todayAgendaEvents.length === 0 && (
-                    <li className="rounded-lg border border-dashed border-zinc-800 bg-zinc-950/30 px-3 py-2 text-xs text-zinc-400">
+                    <li className="rounded-lg border border-dashed border-th-border bg-surface-inset px-3 py-2 text-xs text-th-text-muted">
                       No events today.
                     </li>
                   )}
@@ -4339,6 +4346,49 @@ export default function Home() {
           />
         )}
       </main>
+      {/* Settings modal */}
+      {settingsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          onClick={(e) => { if (e.target === e.currentTarget) setSettingsOpen(false); }}
+          onKeyDown={(e) => { if (e.key === "Escape") setSettingsOpen(false); }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Settings"
+        >
+          <div className="relative mx-4 w-full max-w-lg rounded-2xl border border-th-border bg-surface p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-th-text">Settings</h2>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                className="rounded p-1 text-th-text-faint hover:text-th-text-secondary"
+                aria-label="Close settings"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-sm font-medium text-th-text-secondary mb-2">Theme</h3>
+                <ThemePicker
+                  value={(userPreferences?.theme as ThemeId) ?? "default"}
+                  onChange={async (id) => {
+                    setTheme(id);
+                    if (supabase && user) {
+                      const nextPrefs = { ...(userPreferences ?? {}), theme: id };
+                      setUserPreferences(nextPrefs);
+                      await saveUserPreferences(supabase, user.id, nextPrefs);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {supabase && user && (
         <ChatPanel
           isOpen={chatOpen}

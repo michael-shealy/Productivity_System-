@@ -10,13 +10,13 @@ type PatternsPanelProps = {
 };
 
 const CATEGORY_COLORS: Record<ObservationCategory, { bg: string; text: string; border: string }> = {
-  habit_trend: { bg: "bg-indigo-500/15", text: "text-indigo-300", border: "border-indigo-700/40" },
-  identity_pattern: { bg: "bg-violet-500/15", text: "text-violet-300", border: "border-violet-700/40" },
-  schedule_insight: { bg: "bg-cyan-500/15", text: "text-cyan-300", border: "border-cyan-700/40" },
-  reflection_theme: { bg: "bg-rose-500/15", text: "text-rose-300", border: "border-rose-700/40" },
-  energy_pattern: { bg: "bg-amber-500/15", text: "text-amber-300", border: "border-amber-700/40" },
-  growth_signal: { bg: "bg-emerald-500/15", text: "text-emerald-300", border: "border-emerald-700/40" },
-  task_trend: { bg: "bg-sky-500/15", text: "text-sky-300", border: "border-sky-700/40" },
+  habit_trend: { bg: "bg-pal-1/15", text: "text-pal-1-text", border: "border-pal-1/40" },
+  identity_pattern: { bg: "bg-pal-3/15", text: "text-pal-3-text", border: "border-pal-3/40" },
+  schedule_insight: { bg: "bg-pal-6/15", text: "text-pal-6-text", border: "border-pal-6/40" },
+  reflection_theme: { bg: "bg-pal-4/15", text: "text-pal-4-text", border: "border-pal-4/40" },
+  energy_pattern: { bg: "bg-pal-5/15", text: "text-pal-5-text", border: "border-pal-5/40" },
+  growth_signal: { bg: "bg-pal-2/15", text: "text-pal-2-text", border: "border-pal-2/40" },
+  task_trend: { bg: "bg-pal-6/15", text: "text-pal-6-text", border: "border-pal-6/40" },
 };
 
 const CATEGORY_LABELS: Record<ObservationCategory, string> = {
@@ -52,12 +52,12 @@ function formatAge(dateRef: string): string {
 
 function ConfidenceLabel({ confidence }: { confidence: number }) {
   if (confidence >= 4) {
-    return <span className="text-xs text-amber-400">High confidence</span>;
+    return <span className="text-xs text-tertiary-text">High confidence</span>;
   }
   if (confidence === 3) {
-    return <span className="text-xs text-zinc-400">Moderate</span>;
+    return <span className="text-xs text-th-text-muted">Moderate</span>;
   }
-  return <span className="text-xs text-zinc-500">Low confidence</span>;
+  return <span className="text-xs text-th-text-faint">Low confidence</span>;
 }
 
 function DismissForm({
@@ -71,8 +71,8 @@ function DismissForm({
   const [note, setNote] = useState("");
 
   return (
-    <div className="mt-3 space-y-2 rounded-lg border border-zinc-700 bg-zinc-900/60 p-3">
-      <p className="text-xs font-medium text-zinc-300">Why is this observation off?</p>
+    <div className="mt-3 space-y-2 rounded-lg border border-th-border-subtle bg-surface p-3">
+      <p className="text-xs font-medium text-th-text-secondary">Why is this observation off?</p>
       <div className="flex flex-wrap gap-2">
         {(["intentional", "outdated", "incorrect"] as DismissReason[]).map((r) => (
           <button
@@ -81,8 +81,8 @@ function DismissForm({
             onClick={() => setReason(r)}
             className={`rounded-full border px-3 py-1 text-xs transition ${
               reason === r
-                ? "border-amber-600 bg-amber-500/20 text-amber-200"
-                : "border-zinc-700 text-zinc-400 hover:text-zinc-200"
+                ? "border-tertiary-border bg-tertiary-soft text-tertiary-text"
+                : "border-th-border-subtle text-th-text-muted hover:text-th-text"
             }`}
           >
             {r === "intentional" ? "Intentional choice" : r === "outdated" ? "Outdated" : "Incorrect"}
@@ -94,21 +94,21 @@ function DismissForm({
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder="Optional note..."
-        className="w-full rounded-lg border border-zinc-700 bg-zinc-950/40 px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600"
+        className="w-full rounded-lg border border-th-border-subtle bg-surface-inset px-3 py-1.5 text-xs text-th-text placeholder:text-th-text-dim"
       />
       <div className="flex gap-2">
         <button
           type="button"
           disabled={!reason}
           onClick={() => reason && onConfirm(reason, note || undefined)}
-          className="rounded-full border border-amber-700 bg-amber-500/20 px-3 py-1 text-xs text-amber-200 transition hover:bg-amber-500/30 disabled:opacity-40"
+          className="rounded-full border border-tertiary-border bg-tertiary-soft px-3 py-1 text-xs text-tertiary-text transition hover:bg-tertiary-soft/80 disabled:opacity-40"
         >
           Confirm
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-400 transition hover:text-zinc-200"
+          className="rounded-full border border-th-border-subtle px-3 py-1 text-xs text-th-text-muted transition hover:text-th-text"
         >
           Cancel
         </button>
@@ -135,19 +135,19 @@ export default function PatternsPanel({ observations, onDismiss, onUndismiss }: 
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-zinc-100">Patterns</h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h2 className="text-lg font-semibold text-th-text">Patterns</h2>
+        <p className="mt-1 text-sm text-th-text-muted">
           What the AI has noticed about your trajectory
         </p>
-        <p className="mt-1 text-xs text-zinc-500">
+        <p className="mt-1 text-xs text-th-text-faint">
           {active.length} active observation{active.length !== 1 ? "s" : ""}
           {dismissed.length > 0 && ` · ${dismissed.length} dismissed`}
         </p>
       </div>
 
       {active.length === 0 && (
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-6 text-center">
-          <p className="text-sm text-zinc-400">
+        <div className="rounded-2xl border border-th-border bg-surface p-6 text-center">
+          <p className="text-sm text-th-text-muted">
             No patterns observed yet. Generate a morning briefing to start building AI memory.
           </p>
         </div>
@@ -161,23 +161,23 @@ export default function PatternsPanel({ observations, onDismiss, onUndismiss }: 
               <span className={`rounded-full ${colors.bg} ${colors.text} border ${colors.border} px-2.5 py-0.5 text-xs font-medium`}>
                 {CATEGORY_LABELS[category] ?? category}
               </span>
-              <span className="text-xs text-zinc-500">{obs.length}</span>
+              <span className="text-xs text-th-text-faint">{obs.length}</span>
             </div>
 
             <div className="space-y-2">
               {obs.map((o) => (
                 <div
                   key={o.id}
-                  className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-sm backdrop-blur"
+                  className="rounded-xl border border-th-border bg-surface p-4 shadow-sm backdrop-blur"
                 >
-                  <p className="text-sm text-zinc-200">{o.observation}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+                  <p className="text-sm text-th-text">{o.observation}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-th-text-faint">
                     <span>{o.dateRef} · {formatAge(o.dateRef)}</span>
                     <ConfidenceLabel confidence={o.confidence} />
-                    <span className="rounded-full border border-zinc-700 px-2 py-0.5">
+                    <span className="rounded-full border border-th-border-subtle px-2 py-0.5">
                       {DEPTH_LABELS[o.analysisDepth] ?? o.analysisDepth}
                     </span>
-                    <span className="rounded-full border border-zinc-700 px-2 py-0.5">
+                    <span className="rounded-full border border-th-border-subtle px-2 py-0.5">
                       {SCOPE_LABELS[o.scope] ?? o.scope}
                     </span>
                     <button
@@ -185,8 +185,8 @@ export default function PatternsPanel({ observations, onDismiss, onUndismiss }: 
                       onClick={() => setDismissingId(dismissingId === o.id ? null : o.id)}
                       className={`transition ${
                         dismissingId === o.id
-                          ? "text-red-400"
-                          : "text-zinc-500 hover:text-red-400"
+                          ? "text-th-error"
+                          : "text-th-text-faint hover:text-th-error"
                       }`}
                     >
                       This doesn&apos;t sound right
@@ -213,7 +213,7 @@ export default function PatternsPanel({ observations, onDismiss, onUndismiss }: 
           <button
             type="button"
             onClick={() => setShowDismissed(!showDismissed)}
-            className="text-xs text-zinc-500 transition hover:text-zinc-300"
+            className="text-xs text-th-text-faint transition hover:text-th-text-secondary"
           >
             {showDismissed ? "Hide" : "Show"} dismissed observations ({dismissed.length})
           </button>
@@ -223,18 +223,18 @@ export default function PatternsPanel({ observations, onDismiss, onUndismiss }: 
               {dismissed.map((o) => (
                 <div
                   key={o.id}
-                  className="rounded-xl border border-zinc-800/50 bg-zinc-900/40 p-4 opacity-60"
+                  className="rounded-xl border border-th-border/50 bg-surface/40 p-4 opacity-60"
                 >
-                  <p className="text-sm text-zinc-400 line-through">{o.observation}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-600">
-                    <span className="rounded-full border border-zinc-700 px-2 py-0.5">
+                  <p className="text-sm text-th-text-muted line-through">{o.observation}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-th-text-dim">
+                    <span className="rounded-full border border-th-border-subtle px-2 py-0.5">
                       {o.dismissReason === "intentional" ? "Intentional choice" : o.dismissReason === "outdated" ? "Outdated" : "Incorrect"}
                     </span>
                     {o.dismissNote && <span>&ldquo;{o.dismissNote}&rdquo;</span>}
                     <button
                       type="button"
                       onClick={() => onUndismiss(o.id)}
-                      className="text-zinc-500 transition hover:text-amber-400"
+                      className="text-th-text-faint transition hover:text-tertiary-text"
                     >
                       Restore
                     </button>
