@@ -638,11 +638,17 @@ export default function Home() {
   const dueTodayTasks = useMemo(() => {
     if (!hasTodoist) return [];
     return sortedTasks.filter((task) => {
-      const raw = task.due?.dateTime ?? task.due?.date;
-      if (!raw) return false;
-      const parsed = task.due?.dateTime ? new Date(raw) : new Date(`${raw}T00:00:00`);
-      if (Number.isNaN(parsed.getTime())) return false;
-      return toDateKey(parsed) === todayKey;
+      const rawDue = task.due?.dateTime ?? task.due?.date;
+      if (rawDue) {
+        const parsed = task.due?.dateTime ? new Date(rawDue) : new Date(`${rawDue}T00:00:00`);
+        if (!Number.isNaN(parsed.getTime()) && toDateKey(parsed) <= todayKey) {
+          return true;
+        }
+      }
+      if (task.deadline?.date === todayKey) {
+        return true;
+      }
+      return false;
     });
   }, [hasTodoist, sortedTasks, todayKey]);
 

@@ -10,6 +10,10 @@ export type TaskContract = {
     dateTime?: string;
     timezone?: string | null;
   };
+  deadline?: {
+    date?: string;
+    lang?: string;
+  };
   labels: string[];
   projectId?: string | null;
   sectionId?: string | null;
@@ -55,6 +59,10 @@ type TodoistTaskApi = {
     date?: string;
     datetime?: string;
     timezone?: string | null;
+  } | null;
+  deadline?: {
+    date?: string;
+    lang?: string;
   } | null;
 };
 
@@ -110,6 +118,7 @@ export function normalizeTodoistTask(task: TodoistTaskApi): TaskContract {
           timezone: task.due.timezone,
         }
       : undefined,
+    deadline: task.deadline ?? undefined,
     labels: task.labels ?? [],
     projectId: task.project_id ?? null,
     sectionId: task.section_id ?? null,
