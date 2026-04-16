@@ -8,17 +8,30 @@ export async function GET(request: Request) {
   if (auth.error) return auth.error;
   const token = auth.token;
 
-  const apiResponse = await fetch(`${TODOIST_API_BASE}/tasks`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const allResults: Array<Record<string, unknown>> = [];
+  let cursor: string | null = null;
+  do {
+    const url = cursor
+      ? `${TODOIST_API_BASE}/tasks?cursor=${encodeURIComponent(cursor)}`
+      : `${TODOIST_API_BASE}/tasks`;
+    const apiResponse = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
 
-  if (!apiResponse.ok) {
-    const detail = await apiResponse.text();
-    return apiErrorResponse("Todoist fetch failed", apiResponse.status, detail);
-  }
+    if (!apiResponse.ok) {
+      const detail = await apiResponse.text();
+      return apiErrorResponse("Todoist fetch failed", apiResponse.status, detail);
+    }
 
-  const data = (await apiResponse.json()) as { results: Array<Record<string, unknown>> };
-  const items = data.results.map((task) => normalizeTodoistTask(task as any));
+    const data = (await apiResponse.json()) as {
+      results: Array<Record<string, unknown>>;
+      nextCursor?: string | null;
+    };
+    allResults.push(...data.results);
+    cursor = data.nextCursor ?? null;
+  } while (cursor);
+
+  const items = allResults.map((task) => normalizeTodoistTask(task as any));
 
   const { searchParams } = new URL(request.url);
   const includeCompletedToday = searchParams.get("includeCompletedToday") === "true";
