@@ -8,12 +8,15 @@ export async function GET(request: Request) {
   if (auth.error) return auth.error;
   const token = auth.token;
 
+  // Fetch all pages using cursor-based pagination (Todoist v1 paginates with nextCursor).
   const allResults: Array<Record<string, unknown>> = [];
   let cursor: string | null = null;
+
   do {
     const url = cursor
       ? `${TODOIST_API_BASE}/tasks?cursor=${encodeURIComponent(cursor)}`
       : `${TODOIST_API_BASE}/tasks`;
+
     const apiResponse = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -27,6 +30,7 @@ export async function GET(request: Request) {
       results: Array<Record<string, unknown>>;
       nextCursor?: string | null;
     };
+
     allResults.push(...data.results);
     cursor = data.nextCursor ?? null;
   } while (cursor);
