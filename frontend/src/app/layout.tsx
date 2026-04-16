@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   themeColor: "#09090b",
 };
 
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t&&t!=='default'){document.documentElement.setAttribute('data-theme',t);var s={'dawn':'light','focus':'dark','forest':'dark','mono':'dark'};document.documentElement.style.colorScheme=s[t]||'dark';}else{document.documentElement.style.colorScheme='dark';}}catch(e){}})()`;
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t&&t!=='default'){document.documentElement.setAttribute('data-theme',t);var s={'dawn':'light','focus':'dark','forest':'dark','mono':'dark'};document.documentElement.style.colorScheme=s[t]||'dark';}else{document.documentElement.style.colorScheme='dark';}var f=localStorage.getItem('font-size');if(f&&f!=='default'){document.documentElement.setAttribute('data-font-size',f);}else{document.documentElement.removeAttribute('data-font-size');}}catch(e){}})()`;
 
 export default function RootLayout({
   children,

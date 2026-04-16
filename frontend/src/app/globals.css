@@ -397,3 +397,12 @@ textarea,
 .overscroll-contain {
   overscroll-behavior-y: contain;
 }
+
+/* ── Font size scaling ───────────────────────────────────────────────── */
+/* Applied via data-font-size on <html>; all rem-based Tailwind sizes    */
+/* scale automatically since rem is relative to the root font-size.      */
+[data-font-size="compact"]     { font-size: 87.5%;  }  /* ~14px base */
+[data-font-size="comfortable"] { font-size: 112.5%; }  /* ~18px base */
+[data-font-size="large"]       { font-size: 125%;   }  /* ~20px base */
+[data-font-size="xl"]          { font-size: 137.5%; }  /* ~22px base */
+/* "default" removes the attribute entirely, inheriting browser default (16px) */

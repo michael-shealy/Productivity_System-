@@ -134,6 +134,7 @@ export type UserPreferences = {
   aiAdditionalContext?: string;
   location?: WeatherLocation;
   theme?: "default" | "dawn" | "focus" | "forest" | "mono";
+  fontSize?: "compact" | "default" | "comfortable" | "large" | "xl";
 };
 
 export type DbUserPreferences = {

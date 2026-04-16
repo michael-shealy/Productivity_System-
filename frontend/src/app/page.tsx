@@ -13,6 +13,9 @@ import type { WeatherData } from "@/lib/weather";
 import { useTheme } from "@/lib/useTheme";
 import type { ThemeId } from "@/lib/theme";
 import ThemePicker from "@/components/ThemePicker";
+import { useFontSize } from "@/lib/useFontSize";
+import type { FontSizeId } from "@/lib/font-size";
+import FontSizePicker from "@/components/FontSizePicker";
 import { createClient } from "@/lib/supabase/client";
 import {
   loadIdentityMetrics,
@@ -393,6 +396,7 @@ export default function Home() {
   }, [supabase]);
 
   const { setTheme } = useTheme(userPreferences?.theme as ThemeId | undefined);
+  const { setFontSize } = useFontSize(userPreferences?.fontSize as FontSizeId | undefined);
 
   // ── Weather ─────────────────────────────────────────────────────────
   const fetchWeather = useCallback(async (lat: number, lng: number, name: string) => {
@@ -4379,6 +4383,20 @@ export default function Home() {
                     setTheme(id);
                     if (supabase && user) {
                       const nextPrefs = { ...(userPreferences ?? {}), theme: id };
+                      setUserPreferences(nextPrefs);
+                      await saveUserPreferences(supabase, user.id, nextPrefs);
+                    }
+                  }}
+                />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-th-text-secondary mb-2">Text Size</h3>
+                <FontSizePicker
+                  value={(userPreferences?.fontSize as FontSizeId) ?? "default"}
+                  onChange={async (id) => {
+                    setFontSize(id);
+                    if (supabase && user) {
+                      const nextPrefs = { ...(userPreferences ?? {}), fontSize: id };
                       setUserPreferences(nextPrefs);
                       await saveUserPreferences(supabase, user.id, nextPrefs);
                     }
